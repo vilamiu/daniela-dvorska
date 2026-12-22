@@ -27,7 +27,7 @@ async function boot() {
 async function fromFirebase() {
   const u = fb.auth.currentUser;
   // This only picks which screens to show. The access rules on the server are what protect the data.
-  me = u && { uid: u.uid, email: u.email, name: u.displayName || '', verified: u.emailVerified, clinic: await isClinic(u.email) };
+  me = u && { uid: u.uid, email: u.email, name: u.displayName || '', verified: u.emailVerified, google: !u.providerData.some(p => p.providerId === 'password'), clinic: await isClinic(u.email) };
 }
 export const isTrial = () => !fb;
 export const user = () => me;
@@ -86,6 +86,14 @@ export async function login(email, password) {
   }
   await fb.A.signInWithEmailAndPassword(fb.auth, email, password); await fromFirebase();
 }
+// Google accounts arrive with a confirmed email. Someone new has no patient record yet: the area asks them to finish it.
+export async function google() {
+  const p = new fb.A.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
+  await fb.A.signInWithPopup(fb.auth, p); await fromFirebase();
+}
+export async function finish({ name, phone }) {
+  await writePatient(fb.auth.currentUser, { name: name.trim(), phone: phone.trim() });
+}
 export async function recheck() { await fb.auth.currentUser.reload(); await fb.auth.currentUser.getIdToken(true); await fromFirebase(); return me.verified; }
 export const resend = () => fb.A.sendEmailVerification(fb.auth.currentUser);
 export const reset = async (email) => { if (fb) await fb.A.sendPasswordResetEmail(fb.auth, email.trim()); };
@@ -94,7 +102,8 @@ export async function removeAccount(password) {
   const uid = me.uid;
   if (!fb) { edit(d => { d.patients = d.patients.filter(p => p.uid !== uid); d.appointments = d.appointments.filter(a => a.uid !== uid); d.exercises = d.exercises.filter(e => e.uid !== uid); d.session = null; }); me = null; return; }
   const { A, F, auth, db } = fb, u = auth.currentUser;
-  await A.reauthenticateWithCredential(u, A.EmailAuthProvider.credential(u.email, password));
+  if (me.google) await A.reauthenticateWithPopup(u, new A.GoogleAuthProvider());
+  else await A.reauthenticateWithCredential(u, A.EmailAuthProvider.credential(u.email, password));
   for (const kind of ['appointments', 'exercises']) for (const x of await list(kind, uid)) await F.deleteDoc(F.doc(db, kind, x.id));
   await F.deleteDoc(F.doc(db, 'patients', uid));
   await A.deleteUser(u); me = null;
@@ -122,9 +131,7 @@ export async function patient(uid) {
   if (!fb) return trial().patients.find(p => p.uid === uid);
   const s = await fb.F.getDoc(fb.F.doc(fb.db, 'patients', uid));
   if (s.exists()) return { uid, ...s.data() };
-  if (uid !== me.uid) return null;
-  await writePatient(fb.auth.currentUser, { name: me.name });       // finishes a registration that was cut short
-  return { uid, name: me.name, email: me.email, phone: '' };
+  return null;
 }
 export const updatePatient = (uid, { name, phone }) => patch('patients', uid, { name, phone });
 export const requestAppointment = (p, { type, prefDate, prefPart }) => add('appointments', { uid: p.uid, name: p.name, type, prefDate, prefPart, status: 'requested', at: null });

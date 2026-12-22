@@ -18,6 +18,8 @@ function explain(e) {
     'auth/invalid-email': t('Revisa el correo: le falta algo.', 'Check the email address: something is missing.'),
     'auth/weak-password': t('Elige una contraseña más larga.', 'Choose a longer password.'),
     'auth/too-many-requests': t('Demasiados intentos. Espera unos minutos y vuelve a probar.', 'Too many attempts. Wait a few minutes and try again.'),
+    'auth/popup-blocked': t('El navegador ha bloqueado la ventana de Google. Permite las ventanas emergentes y vuelve a probar.', 'Your browser blocked the Google window. Allow pop-ups and try again.'),
+    'auth/user-mismatch': t('Elige la misma cuenta de Google con la que has entrado.', 'Choose the same Google account you signed in with.'),
     'auth/network-request-failed': t('No hay conexión. Revisa tu internet y vuelve a probar.', 'No connection. Check your internet and try again.'),
   };
   m['auth/wrong-password'] = m['auth/user-not-found'] = m['auth/invalid-credential'];
@@ -59,6 +61,31 @@ function gate(...kids) {
   requestAnimationFrame(paint);
 }
 
+// Not shown in the trial, where there are no real accounts.
+function googleButton() {
+  if (db.isTrial()) return null;
+  const msg = h('p.msg', { role: 'alert' });
+  const btn = h('button.btn.line.wide-btn', { type: 'button', onclick: async () => {
+    btn.disabled = true; msg.textContent = '';
+    try { await db.google(); go('mi-espacio'); }
+    catch (x) { if (!/popup-closed-by-user|cancelled-popup-request/.test(x.code)) msg.textContent = explain(x); }
+    btn.disabled = false;
+  } }, t('Continuar con Google', 'Continue with Google'));
+  return h('div.google', btn, msg, h('p.or', t('o con tu correo', 'or with your email')));
+}
+const consent = () => h('label.check', h('input', { type: 'checkbox', required: true, id: 'upOk' }), h('span', t('He leído y acepto la ', 'I have read and accept the '), h('a', { href: '#privacidad' }, t('información de privacidad', 'privacy information')), '.'));
+
+// First visit with Google, or a registration that was cut short
+function finishView() {
+  const u = db.user();
+  gate(h('h1', t('Un último paso', 'One last step')), h('p', { style: 'margin-top:1em' }, t(`Vas a crear tu cuenta con ${u.email}.`, `You are creating your account with ${u.email}.`)),
+    form([
+      field(t('Nombre y apellidos', 'Full name'), { name: 'name', required: true, maxLength: 120, autocomplete: 'name', id: 'upName', value: u.name }),
+      field(t('Teléfono', 'Phone'), { name: 'phone', type: 'tel', maxLength: 40, autocomplete: 'tel', id: 'upPhone' }, t('Opcional, por si hay que mover una cita.', 'Optional, in case an appointment has to move.')),
+      consent(),
+    ], t('Crear cuenta', 'Create account'), async (v) => { await db.finish(v); go('mi-espacio'); }));
+}
+
 function loginView() {
   const trial = db.isTrial();
   const f = form([
@@ -66,7 +93,7 @@ function loginView() {
     field(t('Contraseña', 'Password'), { name: 'password', type: 'password', required: !trial, autocomplete: trial ? 'off' : 'current-password', id: 'inPass' }, trial && t('En la prueba no hace falta. No escribas una real.', 'Not needed in the trial. Don’t type a real one.')),
   ], t('Entrar', 'Sign in'), async (v) => { await db.login(v.email, v.password); go('mi-espacio'); });
   const msg = f.querySelector('.msg');
-  gate(h('h1', t('Entra en tu cuenta', 'Sign in to your account')), f,
+  gate(h('h1', t('Entra en tu cuenta', 'Sign in to your account')), googleButton(), f,
     !trial && h('button.link', { type: 'button', onclick: async () => {
       const email = f.elements.email.value;
       if (!email) { msg.classList.remove('ok'); msg.textContent = t('Escribe tu correo arriba y vuelve a pulsar.', 'Type your email above and press again.'); return; }
@@ -81,13 +108,13 @@ function loginView() {
 
 function registerView() {
   const trial = db.isTrial();
-  gate(h('h1', t('Crea tu cuenta', 'Create your account')),
+  gate(h('h1', t('Crea tu cuenta', 'Create your account')), googleButton(),
     form([
       field(t('Nombre y apellidos', 'Full name'), { name: 'name', required: true, maxLength: 120, autocomplete: 'name', id: 'upName' }),
       field(t('Correo', 'Email'), { name: 'email', type: 'email', required: true, autocomplete: 'email', id: 'upEmail' }),
       field(t('Teléfono', 'Phone'), { name: 'phone', type: 'tel', maxLength: 40, autocomplete: 'tel', id: 'upPhone' }, t('Opcional, por si hay que mover una cita.', 'Optional, in case an appointment has to move.')),
       field(t('Contraseña', 'Password'), { name: 'password', type: 'password', required: !trial, minLength: 8, autocomplete: trial ? 'off' : 'new-password', id: 'upPass' }, trial ? t('En la prueba no hace falta. No escribas una real.', 'Not needed in the trial. Don’t type a real one.') : t('Al menos 8 caracteres.', 'At least 8 characters.')),
-      h('label.check', h('input', { type: 'checkbox', required: true, id: 'upOk' }), h('span', t('He leído y acepto la ', 'I have read and accept the '), h('a', { href: '#privacidad' }, t('información de privacidad', 'privacy information')), '.')),
+      consent(),
     ], t('Crear cuenta', 'Create account'), async (v) => { await db.register(v); go('mi-espacio'); }),
     h('p.alt', t('¿Ya tienes cuenta? ', 'Already have an account? '), h('a', { href: '#entrar' }, t('Entra', 'Sign in'))));
 }
@@ -105,6 +132,7 @@ async function patientView() {
   const mine = run, uid = db.user().uid;
   const [p, apps, exs] = await Promise.all([db.patient(uid), db.appointments(uid), db.exercises(uid)]);
   if (mine !== run) return;
+  if (!p) return finishView();
   const again = () => show('mi-espacio');
   const next = upcoming(apps), waiting = apps.filter(a => a.status === 'requested'), hadVisit = apps.some(a => a.status === 'confirmed' && a.at.slice(0, 10) < dayStr());
   const cancel = (a, label) => ask(label, t('¿Seguro?', 'Are you sure?'), t('Sí, cancelar', 'Yes, cancel'), async () => { await db.cancelAppointment(a.id); again(); });
@@ -134,7 +162,7 @@ async function patientView() {
             t('Guardar cambios', 'Save changes'), async (v, msg) => { await db.updatePatient(uid, { name: v.name.trim(), phone: v.phone.trim() }); msg.classList.add('ok'); msg.textContent = t('Cambios guardados.', 'Changes saved.'); }),
           h('details', { style: 'margin-top:28px' }, h('summary', t('Eliminar mi cuenta', 'Delete my account')),
             h('p', t('Se borran tus datos, tus citas y tus ejercicios de esta web. No se puede deshacer.', 'Your details, appointments and exercises are erased from this site. This can’t be undone.')),
-            form([!db.isTrial() && field(t('Tu contraseña', 'Your password'), { name: 'password', type: 'password', required: true, autocomplete: 'current-password', id: 'delPass' })],
+            form([!db.isTrial() && !db.user().google && field(t('Tu contraseña', 'Your password'), { name: 'password', type: 'password', required: true, autocomplete: 'current-password', id: 'delPass' })],
               t('Eliminar mi cuenta', 'Delete my account'), async (v) => { await db.removeAccount(v.password); go('inicio'); })))))));
 }
 

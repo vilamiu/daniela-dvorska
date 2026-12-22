@@ -10,4 +10,4 @@ Public site plus accounts for patients and for Daniela. Static files, no build s
 
 Before every commit: `python3 tools/stamp.py`.
 
-Going live: Firebase project in an EU region, email/password sign-in on, rules pasted, config added, one real test with two accounts, privacy page completed, then remove the `noindex` line in `index.html`.
+Going live: Firebase project in an EU region, email/password and Google sign-in on, `vilamiu.github.io` in the authorised domains, rules pasted, config added, one real test with two accounts, privacy page completed, then remove the `noindex` line in `index.html`.

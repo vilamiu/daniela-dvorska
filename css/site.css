@@ -143,6 +143,7 @@ label.check input{min-height:0;width:22px;height:22px;margin:0;accent-color:var(
 .acts.tight{gap:8px 18px;align-items:center}
 .empty{margin-top:14px;color:var(--soft)}
 details{border-top:1px solid var(--rule);padding-block:12px 8px}summary{cursor:pointer;font-weight:600;min-height:36px;padding-top:6px}
+.google{margin-top:28px;display:grid;gap:12px}.wide-btn{width:100%}.or{display:flex;align-items:center;gap:14px;color:var(--soft);max-width:none}.or::before,.or::after{content:'';flex:1;border-top:1px solid var(--rule)}.google+form{margin-top:10px}
 /* Exercise guide */
 .pacer{position:fixed;inset:0;z-index:20;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;justify-items:center;text-align:center;padding:20px var(--gut) 28px;background:var(--blue)}
 .pacer .bar{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:600}
