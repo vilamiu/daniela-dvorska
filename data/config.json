@@ -1,5 +1,12 @@
 {
  "salt": "dd-v1",
  "clinic": "1af85a9724b6cca4786e12cc783fc1635f79bf84e24a737efab023f999fce142",
- "firebase": null
+ "firebase": {
+  "apiKey": "AIzaSyA6hJFyi99lWnyRlu2uRCsQSdvp8OkkeY0",
+  "authDomain": "daniela-dvorska.firebaseapp.com",
+  "projectId": "daniela-dvorska",
+  "storageBucket": "daniela-dvorska.firebasestorage.app",
+  "messagingSenderId": "693835206392",
+  "appId": "1:693835206392:web:6086ca96d877218ba7b50d"
+ }
 }
