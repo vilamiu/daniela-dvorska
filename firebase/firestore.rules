@@ -1,0 +1,47 @@
+rules_version = '2';
+// Who can read and write what. This is what protects patients' data; the screens only follow it.
+// Replace CLINIC_EMAIL with Daniela's sign-in email when pasting this into the Firebase console (it is kept out of the repo).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function verified() { return signedIn() && request.auth.token.email_verified == true; }
+    function clinic()   { return verified() && request.auth.token.email == 'CLINIC_EMAIL'; }
+    function mine()     { return signedIn() && resource.data.uid == request.auth.uid; }
+    function short(v, n) { return v is string && v.size() <= n; }
+
+    match /patients/{uid} {
+      allow read: if clinic() || (signedIn() && request.auth.uid == uid);
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'email', 'phone', 'consentAt'])
+        && request.resource.data.email == request.auth.token.email
+        && short(request.resource.data.name, 120) && short(request.resource.data.phone, 40);
+      allow update: if (clinic() || (signedIn() && request.auth.uid == uid))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'phone'])
+        && short(request.resource.data.name, 120) && short(request.resource.data.phone, 40);
+      allow delete: if clinic() || (signedIn() && request.auth.uid == uid);
+    }
+
+    match /appointments/{id} {
+      allow read: if clinic() || (verified() && mine());
+      // A patient can only ask; Daniela sets the time.
+      allow create: if clinic() || (verified()
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'type', 'prefDate', 'prefPart', 'status', 'at', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'requested' && request.resource.data.at == null
+        && request.resource.data.type in ['first', 'follow'] && request.resource.data.prefPart in ['morning', 'afternoon', 'any']
+        && short(request.resource.data.name, 120) && short(request.resource.data.prefDate, 10));
+      allow update: if clinic() || (verified() && mine()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status == 'cancelled');
+      allow delete: if clinic() || mine();
+    }
+
+    match /exercises/{id} {
+      allow read: if clinic() || (verified() && mine());
+      allow create, update: if clinic();
+      allow delete: if clinic() || mine();
+    }
+
+    match /{other=**} { allow read, write: if false; }
+  }
+}

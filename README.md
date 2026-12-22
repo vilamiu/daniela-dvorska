@@ -1,0 +1,13 @@
+# Daniela Dvorska, physiotherapy and breathing
+
+Public site plus accounts for patients and for Daniela. Static files, no build step, made for GitHub Pages (same approach as Cinema and Tenerife).
+
+- `index.html`: all public text, Spanish in the page and English in `data-en`.
+- `js/ribs.js`: the breathing ribcage. `js/home.js`: the hero and the comparison.
+- `js/area.js`: sign-in, patient space, Daniela's space. `js/backend.js`: accounts and data.
+- `data/config.json`: `firebase: null` runs the trial version (invented patients, saved in the browser). Put the Firebase web config there to go live. `clinic` is a salted hash of Daniela's sign-in email; it only picks which screens to show.
+- `firebase/firestore.rules`: who can read and write what, enforced by the server. Replace `CLINIC_EMAIL` when pasting them into the console.
+
+Before every commit: `python3 tools/stamp.py`.
+
+Going live: Firebase project in an EU region, email/password sign-in on, rules pasted, config added, one real test with two accounts, privacy page completed, then remove the `noindex` line in `index.html`.
