@@ -98,7 +98,6 @@ button{cursor:pointer}
 .steps li:nth-child(1)::before{font-stretch:75%}.steps li:nth-child(2)::before{font-stretch:90%}.steps li:nth-child(3)::before{font-stretch:108%}.steps li:nth-child(4)::before{font-stretch:125%}
 .steps p{margin-top:.45em}
 
-.also{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px clamp(24px,6vw,96px);margin-top:clamp(40px,5vw,72px);padding-top:28px;border-top:1px solid var(--rule)}.also p{margin-top:.4em}
 .social a{margin-right:16px}
 
 /* Daniela */
@@ -194,7 +193,7 @@ details{border-top:1px solid var(--rule);padding-block:12px 8px}summary{cursor:p
   #ribs{height:min(38svh,380px);width:min(100%,440px)}
   .views{gap:4px 14px}
   .duo,.cols,.gate{grid-template-columns:minmax(0,1fr)}
-  .bio,.path,.dive,.also{grid-template-columns:minmax(0,1fr)}.bio>img{order:-1;min-height:0;height:112vw;max-height:640px}.bio-text{padding:44px var(--gut) 24px}.dive>div{padding-inline:var(--gut)}.dive img{max-height:560px}
+  .bio,.path,.dive{grid-template-columns:minmax(0,1fr)}.bio>img{order:-1;min-height:0;height:112vw;max-height:640px}.bio-text{padding:44px var(--gut) 24px}.dive>div{padding-inline:var(--gut)}.dive img{max-height:560px}
   .both .off{display:none}#patrones .duo{grid-template-areas:'cage' 'lines' 'text'}#cmpTrace{height:116px;margin-top:10px}.facts{grid-template-columns:minmax(0,1fr)}
   .picks{display:grid;grid-template-columns:1fr 1fr;gap:8px}.picks button{padding-inline:.6em;border-radius:14px}
   #cita .acts{justify-content:flex-start}
