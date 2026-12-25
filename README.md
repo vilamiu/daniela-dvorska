@@ -4,7 +4,7 @@ Public site plus accounts for patients and for Daniela. Static files, no build s
 
 - `index.html`: all public text, Spanish in the page and English in `data-en`.
 - `img/logo.png`: the logo, scaled from the original and otherwise untouched. Keep it on white or very pale grounds. Site colours are its colours (top of `css/site.css` and `js/ribs.js`).
-- `img/daniela-mar.jpg`, `img/daniela-apnea.jpg`: Daniela's own photos, captured from breathetomove.com. Replace with the originals, same names.
+- `img/daniela-apnea.jpg`: from the original photo. `img/daniela-mar.jpg`: captured from breathetomove.com, replace with the original under the same name.
 - `js/ribdata.js`: the shape of a real rib cage, traced from BodyParts3D (© The Database Center for Life Science, CC BY-SA 2.1 Japan). That file keeps the same licence, and the credit in the footer has to stay.
 - `js/ribs.js`: the breathing ribcage in 3D. `js/orbit.js`: turning it by drag or view buttons. `js/home.js`: the hero and the breathing patterns. `js/patterns.js`: how each pattern moves, after Boulding et al. 2016; the sources are listed on the page.
 - `js/area.js`: sign-in, patient space, Daniela's space. `js/backend.js`: accounts and data.
