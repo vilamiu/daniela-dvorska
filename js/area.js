@@ -1,7 +1,7 @@
 // Sign-in, the patient's space and Daniela's space.
 import { h, t, fmtDay, fmtTime, dayStr } from './dom.js';
 import * as db from './backend.js';
-import { drawRibs, wave, mix } from './ribs.js';
+import { drawRibs, wave, mix, OUT, IN } from './ribs.js';
 
 const root = document.getElementById('area');
 const go = (hash) => { if (location.hash === '#' + hash) show(hash); else location.hash = hash; };
@@ -54,7 +54,7 @@ function gate(...kids) {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const paint = (ms) => {
     if (mine !== run) return;
-    const v = still ? 0.6 : wave(ms / 1000, 4, 0, 6), g = mix('#b9d2f0', '#f7b8b6', v);
+    const v = still ? 0.6 : wave(ms / 1000, 4, 0, 6), g = mix(OUT, IN, v);
     if (pic.offsetWidth) { pic.style.backgroundColor = g; drawRibs(canvas, v, { yaw: 0.3, ground: g }); }
     if (!still) requestAnimationFrame(paint);
   };
@@ -180,7 +180,7 @@ function pacer(e) {
   const LEAD = 3;
   const paint = (ms) => {
     if (!open) return;
-    t0 ??= ms; const s = (ms - t0) / 1000 - LEAD, over = s >= length, v = s < 0 || over ? 0 : wave(s, e.inhale, e.hold, e.exhale), g = mix('#b9d2f0', '#f7b8b6', v);
+    t0 ??= ms; const s = (ms - t0) / 1000 - LEAD, over = s >= length, v = s < 0 || over ? 0 : wave(s, e.inhale, e.hold, e.exhale), g = mix(OUT, IN, v);
     box.style.backgroundColor = g; drawRibs(canvas, v, { yaw: 0.25, ground: g });
     cue.style.fontStretch = `${Math.round(82 + 43 * v)}%`;
     const c = s % T, m = Math.max(0, Math.ceil(length - s));

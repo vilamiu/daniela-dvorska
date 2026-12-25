@@ -1,8 +1,9 @@
-# Daniela Dvorska, physiotherapy and breathing
+# Breathe to Move, the clinic of Daniela Dvorska
 
 Public site plus accounts for patients and for Daniela. Static files, no build step, made for GitHub Pages (same approach as Cinema and Tenerife).
 
 - `index.html`: all public text, Spanish in the page and English in `data-en`.
+- `img/logo.png`: the logo, scaled from the original and otherwise untouched. Keep it on white or very pale grounds. Site colours are its colours (top of `css/site.css` and `js/ribs.js`).
 - `js/ribs.js`: the breathing ribcage. `js/home.js`: the hero and the comparison.
 - `js/area.js`: sign-in, patient space, Daniela's space. `js/backend.js`: accounts and data.
 - `data/config.json`: `firebase: null` runs the trial version (invented patients, saved in the browser). Put the Firebase web config there to go live. `clinic` is a salted hash of Daniela's sign-in email; it only picks which screens to show.

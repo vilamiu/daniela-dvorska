@@ -1,5 +1,7 @@
 // The breathing ribcage: a small 3D line drawing on a canvas. Nothing is prerecorded; every frame is drawn from
 // v (0 = breathed out, 1 = breathed in) and a pattern that says which part of the chest does the work.
+// From the logo: the ground goes from its pale blue to its lavender as the breath fills.
+export const OUT = '#b4cce9', IN = '#cfcbe8', INK = '#12375a', DEEP = '#0079b3';
 export const PATTERNS = {
   calm: { up: 0.45, low: 1.15, dia: 1, lift: 0 },      // diaphragm drops, lower ribs open sideways
   high: { up: 1.0, low: 0.1, dia: 0.12, lift: 0.11 },  // upper ribs lift, diaphragm barely moves
@@ -20,7 +22,7 @@ export function fit(canvas) {
   return { w, h, d };
 }
 
-export function drawRibs(canvas, v, { pattern = PATTERNS.calm, yaw = 0, ink = '#1b2559', blood = '#b81f3a', ground = '#ffffff', zoom = 1 } = {}) {
+export function drawRibs(canvas, v, { pattern = PATTERNS.calm, yaw = 0, ink = INK, blood = DEEP, ground = '#ffffff', zoom = 1 } = {}) {
   const { w, h, d } = fit(canvas);
   if (!w || !h) return;
   const c = canvas.getContext('2d');
@@ -110,7 +112,7 @@ export function drawRibs(canvas, v, { pattern = PATTERNS.calm, yaw = 0, ink = '#
 }
 
 // A strip of breath: the last few seconds of v, newest value at `pen` (0..1 of the width).
-export function drawTrace(canvas, samples, now, { seconds = 24, pen = 1, color = '#1b2559', dot = '#b81f3a', width = 2 } = {}) {
+export function drawTrace(canvas, samples, now, { seconds = 24, pen = 1, color = INK, dot = DEEP, width = 2 } = {}) {
   const { w, h, d } = fit(canvas);
   if (!w || !h) return;
   const c = canvas.getContext('2d'); c.clearRect(0, 0, w, h);
@@ -121,6 +123,26 @@ export function drawTrace(canvas, samples, now, { seconds = 24, pen = 1, color =
   c.stroke();
   const last = samples[samples.length - 1];
   if (last) { c.fillStyle = dot; c.beginPath(); c.arc(X(last[0]), Y(last[1]), 5 * d, 0, 7); c.fill(); }
+}
+
+// The same strip drawn like the logo's ribbon: lavender to deep blue, thin at both ends.
+export function drawRibbon(canvas, samples, now, { seconds = 30, pen = 0.95 } = {}) {
+  const { w, h, d } = fit(canvas);
+  if (!w || !h) return;
+  const c = canvas.getContext('2d'); c.clearRect(0, 0, w, h);
+  const fat = Math.min(15 * d, h * 0.13), pad = fat * 0.7 + 10 * d, px = w * pen;
+  const pts = samples.map(([t, v]) => [px - (now - t) / seconds * w, h - pad - v * (h - 2 * pad)]).filter(p => p[0] > -60 * d);
+  if (pts.length < 3) return;
+  const x0 = Math.max(0, pts[0][0]), top = [], low = [];
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[Math.max(0, i - 2)], b = pts[Math.min(pts.length - 1, i + 2)], dx = b[0] - a[0], dy = b[1] - a[1], n = Math.hypot(dx, dy) || 1, [x, y] = pts[i];
+    const r = fat / 2 * (0.06 + 0.94 * smooth(x0, x0 + w * 0.14, x) * smooth(0, w * 0.10, px - x)) * (1 + 0.35 * Math.sin(x / w * 9));
+    top.push([x + dy / n * r, y - dx / n * r]); low.push([x - dy / n * r, y + dx / n * r]);
+  }
+  const g = c.createLinearGradient(0, 0, px, 0);
+  for (const [s, col] of [[0, '#bab5da'], [0.33, '#c9c6e3'], [0.55, '#b4cae9'], [0.75, '#7eb0db'], [0.9, '#1f8fc8'], [1, '#007fba']]) g.addColorStop(s, col);
+  c.fillStyle = g; c.beginPath(); top.forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); low.reverse().forEach(p => c.lineTo(...p)); c.closePath(); c.fill();
+  const e = pts[pts.length - 1]; c.fillStyle = '#007fba'; c.beginPath(); c.arc(e[0], e[1], 5 * d, 0, 7); c.fill();
 }
 
 // Breathing in for `a` seconds, holding for `b`, out for `o`; t in seconds.

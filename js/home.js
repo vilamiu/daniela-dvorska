@@ -1,8 +1,7 @@
 // Home page: the hero ribcage you can breathe with, and the two-patterns comparison.
-import { drawRibs, drawTrace, wave, mix, PATTERNS } from './ribs.js';
+import { drawRibs, drawTrace, drawRibbon, wave, mix, PATTERNS, OUT, IN, INK } from './ribs.js';
 import { t } from './dom.js';
 
-const BLUE = '#b9d2f0', ROSE = '#f7b8b6', NIGHT = '#1b2559', INK = '#1b2559', BLOOD = '#b81f3a';
 const $ = (id) => document.getElementById(id);
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -12,7 +11,7 @@ export function startHome() {
   const samples = [];
   let last = performance.now() / 1000, heroOn = true, cmpOn = false, state = '';
   // Give the trace a past, so it isn't empty on arrival
-  for (let k = 26; k > 0; k -= 0.05) samples.push([last - k, wave(-k, 4, 0, 6)]);
+  for (let k = 36; k > 0; k -= 0.05) samples.push([last - k, wave(-k, 4, 0, 6)]);
 
   const setWord = (s) => {
     if (s === state) return; state = s;
@@ -39,10 +38,10 @@ export function startHome() {
   hero.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') yawTo = -0.28 + (e.clientX / innerWidth - 0.62) * 0.7; });
 
   const paintHero = (now) => {
-    const ground = mix(BLUE, ROSE, v);
+    const ground = mix(OUT, IN, v);
     hero.style.backgroundColor = ground;
-    drawRibs(ribs, v, { yaw, ink: INK, blood: BLOOD, ground });
-    drawTrace(trace, samples, now, { seconds: innerWidth < 760 ? 14 : 30, pen: innerWidth < 900 ? 0.86 : 0.72, color: INK, dot: BLOOD });
+    drawRibs(ribs, v, { yaw, ground });
+    drawRibbon(trace, samples, now, { seconds: innerWidth < 760 ? 16 : 34 });
     word.style.fontStretch = `${Math.round(80 + 45 * v)}%`;
   };
 
@@ -56,13 +55,15 @@ export function startHome() {
     if (still.matches) { blend = { ...PATTERNS[m] }; cv = 1; paintCmp(performance.now() / 1000); }
   };
   const paintCmp = (now) => {
-    drawRibs(cmp, cv, { pattern: blend, yaw: 0.32, ink: '#dfe8fb', blood: '#ff7d86', ground: NIGHT });
-    drawTrace(cmpTrace, cmpSamples, now, { seconds: 24, color: '#dfe8fb', dot: '#ff7d86' });
+    drawRibs(cmp, cv, { pattern: blend, yaw: 0.32, ink: '#dce8f6', blood: '#7cc4f2', ground: INK });
+    drawTrace(cmpTrace, cmpSamples, now, { seconds: 24, color: '#dce8f6', dot: '#7cc4f2' });
   };
   for (const b of document.querySelectorAll('[data-mode]')) b.addEventListener('click', () => setMode(b.dataset.mode));
-  for (let k = 26; k > 0; k -= 0.05) cmpSamples.push([last - k, 0.38 * wave(-k, 1.4, 0, 1.6)]);
+  for (let k = 36; k > 0; k -= 0.05) cmpSamples.push([last - k, 0.38 * wave(-k, 1.4, 0, 1.6)]);
   setMode('high');
 
+  // Drawing pauses off screen; slide the past forward so the line carries on without a flat stretch
+  const closeGap = (list, now) => { const gap = now - list[list.length - 1][0]; if (gap > 0.3) for (const x of list) x[0] += gap - 0.02; };
   const eye = new IntersectionObserver((es) => { for (const e of es) { if (e.target === hero) heroOn = e.isIntersecting; else cmpOn = e.isIntersecting; } });
   eye.observe(hero); eye.observe($('dos'));
 
@@ -79,7 +80,7 @@ export function startHome() {
       } else {
         autoT += dt; const w = wave(autoT, 4, 0, 6); v = w; mid = w; setWord('');
       }
-      samples.push([now, v]); if (samples.length > 2600) samples.splice(0, 600);
+      closeGap(samples, now); samples.push([now, v]); if (samples.length > 2600) samples.splice(0, 600);
       yaw += (yawTo - yaw) * (1 - Math.exp(-dt / 0.5));
       paintHero(now);
     }
@@ -88,7 +89,7 @@ export function startHome() {
       for (const key in goal) blend[key] += (goal[key] - blend[key]) * k;
       const T = mode === 'high' ? 3 : 8.6; cphase = (cphase + dt / T) % 1;
       cv = mode === 'high' ? wave(cphase * 3, 1.4, 0, 1.6) : wave(cphase * 8.6, 3.6, 0, 5);
-      amp += ((mode === 'high' ? 0.38 : 1) - amp) * k; cmpSamples.push([now, cv * amp]); if (cmpSamples.length > 2200) cmpSamples.splice(0, 500);
+      amp += ((mode === 'high' ? 0.38 : 1) - amp) * k; closeGap(cmpSamples, now); cmpSamples.push([now, cv * amp]); if (cmpSamples.length > 2200) cmpSamples.splice(0, 500);
       paintCmp(now);
     }
   }
