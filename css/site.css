@@ -118,7 +118,7 @@ button{cursor:pointer}
 .dive{background:#021f49;color:#eef4fc;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
 .dive img{width:100%;height:100%;max-height:860px;object-fit:cover;display:block}
 .dive>div{padding:clamp(48px,6vw,96px) var(--edge) clamp(48px,6vw,96px) clamp(28px,5vw,80px)}
-.dive p{margin-top:1em;font-size:1.2rem;max-width:46ch}.dive .btn{margin-top:.6em;font-size:1.05rem}.dive .btn.line:hover{background:#fff;border-color:#fff;color:var(--ink)}
+.dive p{margin-top:1em;font-size:1.2rem;max-width:46ch}
 .dive :focus-visible{outline-color:var(--lilac)}
 
 #cita{padding-block:clamp(64px,8vw,120px)}
