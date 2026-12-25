@@ -2,6 +2,7 @@
 import { h, t, fmtDay, fmtTime, dayStr } from './dom.js';
 import * as db from './backend.js';
 import { drawRibs, wave, mix, OUT, IN } from './ribs.js';
+import { orbit } from './orbit.js';
 
 const root = document.getElementById('area');
 const go = (hash) => { if (location.hash === '#' + hash) show(hash); else location.hash = hash; };
@@ -170,23 +171,25 @@ async function patientView() {
 function pacer(e) {
   const back = document.activeElement, canvas = h('canvas', { 'aria-hidden': 'true' }), cue = h('p.cue', { 'aria-live': 'off' }), left = h('p.left');
   const stop = h('button.btn.small.line', { type: 'button', onclick: () => end() }, t('Terminar', 'Finish'));
-  const box = h('div.pacer', { role: 'dialog', 'aria-modal': 'true', 'aria-label': e.name }, h('div.bar', h('span', e.name), stop), canvas, cue, left);
+  const views = [['front', t('De frente', 'Front')], ['side', t('De lado', 'Side')], ['back', t('De espaldas', 'Back')]].map(([v, text]) => h('button', { type: 'button', 'data-view': v, 'aria-pressed': String(v === 'front') }, text));
+  const box = h('div.pacer', { role: 'dialog', 'aria-modal': 'true', 'aria-label': e.name }, h('div.bar', h('span', e.name), h('div.views', { role: 'group', 'aria-label': t('Vista', 'View') }, views), stop), canvas, cue, left);
   const total = e.minutes * 60, T = e.inhale + e.hold + e.exhale, cycles = Math.max(1, Math.round(total / T)), length = cycles * T;
+  const turn = orbit(canvas, { buttons: views }); let was = 0;
   let open = true, t0 = null;
   const end = () => { open = false; box.remove(); document.body.style.overflow = ''; removeEventListener('keydown', key); removeEventListener('hashchange', end); back?.focus(); };
-  const key = (ev) => { if (ev.key === 'Escape') end(); if (ev.key === 'Tab') { ev.preventDefault(); stop.focus(); } };
+  const key = (ev) => { if (ev.key === 'Escape') end(); if (ev.key === 'Tab') { ev.preventDefault(); const all = [...views, stop], i = all.indexOf(document.activeElement); all[(i + (ev.shiftKey ? all.length - 1 : 1)) % all.length].focus(); } };
   addEventListener('keydown', key); addEventListener('hashchange', end);
   document.body.append(box); document.body.style.overflow = 'hidden'; stop.focus();
   const LEAD = 3;
   const paint = (ms) => {
     if (!open) return;
     t0 ??= ms; const s = (ms - t0) / 1000 - LEAD, over = s >= length, v = s < 0 || over ? 0 : wave(s, e.inhale, e.hold, e.exhale), g = mix(OUT, IN, v);
-    box.style.backgroundColor = g; drawRibs(canvas, v, { yaw: 0.25, ground: g });
+    box.style.backgroundColor = g; turn.step(Math.min(0.05, (ms - was) / 1000)); was = ms; drawRibs(canvas, v, { yaw: turn.yaw, pitch: turn.pitch, ground: g, trail: true });
     cue.style.fontStretch = `${Math.round(82 + 43 * v)}%`;
     const c = s % T, m = Math.max(0, Math.ceil(length - s));
     cue.textContent = over ? t('Hecho', 'Done') : s < 0 ? t('Suelta el aire', 'Let your air out') : c < e.inhale ? t('Inhala', 'Breathe in') : c < e.inhale + e.hold ? t('Pausa', 'Hold') : t('Exhala', 'Breathe out');
     left.textContent = over ? t('Quédate un momento respirando a tu aire.', 'Stay a moment and breathe as you like.') : s < 0 ? t('Empezamos enseguida', 'Starting in a moment') : t(`Quedan ${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`, `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')} left`);
-    if (!over) requestAnimationFrame(paint);
+    requestAnimationFrame(paint);
   };
   requestAnimationFrame(paint);
 }

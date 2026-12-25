@@ -1,5 +1,6 @@
 // Home page: the hero ribcage you can breathe with, and the two-patterns comparison.
 import { drawRibs, drawTrace, drawRibbon, wave, mix, PATTERNS, OUT, IN, INK } from './ribs.js';
+import { orbit, FRONT, BACK } from './orbit.js';
 import { t } from './dom.js';
 
 const $ = (id) => document.getElementById(id);
@@ -7,7 +8,10 @@ const still = matchMedia('(prefers-reduced-motion: reduce)');
 
 export function startHome() {
   const hero = $('hero'), ribs = $('ribs'), trace = $('trace'), hold = $('hold'), word = $('holdWord'), result = $('result');
-  let v = 0, mid = 0, holding = false, lastTouch = -1e9, autoT = 0, starts = [], done = false, yaw = -0.28, yawTo = -0.28;
+  let v = 0, mid = 0, holding = false, lastTouch = -1e9, autoT = 0, starts = [], done = false;
+  const paintSoon = () => { if (still.matches) { paintHero(last); paintCmp(last); } };
+  const buttons = (id) => [...document.querySelectorAll(`#${id} [data-view]`)];
+  const turn = orbit(ribs, { yaw: FRONT, buttons: buttons('heroViews'), onturn: paintSoon });
   const samples = [];
   let last = performance.now() / 1000, heroOn = true, cmpOn = false, state = '';
   // Give the trace a past, so it isn't empty on arrival
@@ -35,17 +39,17 @@ export function startHome() {
   hold.addEventListener('contextmenu', (e) => e.preventDefault());
   hold.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) press(); } });
   hold.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); release(); } });
-  hero.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') yawTo = -0.28 + (e.clientX / innerWidth - 0.62) * 0.7; });
 
   const paintHero = (now) => {
     const ground = mix(OUT, IN, v);
     hero.style.backgroundColor = ground;
-    drawRibs(ribs, v, { yaw, ground });
+    drawRibs(ribs, v, { yaw: turn.yaw, pitch: turn.pitch, ground, trail: true });
     drawRibbon(trace, samples, now, { seconds: innerWidth < 760 ? 16 : 34 });
     word.style.fontStretch = `${Math.round(80 + 45 * v)}%`;
   };
 
   // Comparison
+  const cmpTurn = orbit($('cmpRibs'), { yaw: BACK, buttons: buttons('cmpViews'), onturn: paintSoon });
   const cmp = $('cmpRibs'), cmpTrace = $('cmpTrace'), cmpSamples = [];
   let amp = 0.38, mode = 'high', cv = 0, cphase = 0, blend = { ...PATTERNS.high };
   const setMode = (m) => {
@@ -55,7 +59,7 @@ export function startHome() {
     if (still.matches) { blend = { ...PATTERNS[m] }; cv = 1; paintCmp(performance.now() / 1000); }
   };
   const paintCmp = (now) => {
-    drawRibs(cmp, cv, { pattern: blend, yaw: 0.32, ink: '#dce8f6', blood: '#7cc4f2', ground: INK });
+    drawRibs(cmp, cv, { pattern: blend, yaw: cmpTurn.yaw, pitch: cmpTurn.pitch, ink: '#dce8f6', blood: '#7cc4f2', ground: INK, bone: '#2f6496', trail: true });
     drawTrace(cmpTrace, cmpSamples, now, { seconds: 24, color: '#dce8f6', dot: '#7cc4f2' });
   };
   for (const b of document.querySelectorAll('[data-mode]')) b.addEventListener('click', () => setMode(b.dataset.mode));
@@ -81,7 +85,7 @@ export function startHome() {
         autoT += dt; const w = wave(autoT, 4, 0, 6); v = w; mid = w; setWord('');
       }
       closeGap(samples, now); samples.push([now, v]); if (samples.length > 2600) samples.splice(0, 600);
-      yaw += (yawTo - yaw) * (1 - Math.exp(-dt / 0.5));
+      turn.step(dt);
       paintHero(now);
     }
     if (cmpOn && !still.matches) {
@@ -90,10 +94,10 @@ export function startHome() {
       const T = mode === 'high' ? 3 : 8.6; cphase = (cphase + dt / T) % 1;
       cv = mode === 'high' ? wave(cphase * 3, 1.4, 0, 1.6) : wave(cphase * 8.6, 3.6, 0, 5);
       amp += ((mode === 'high' ? 0.38 : 1) - amp) * k; closeGap(cmpSamples, now); cmpSamples.push([now, cv * amp]); if (cmpSamples.length > 2200) cmpSamples.splice(0, 500);
-      paintCmp(now);
+      cmpTurn.step(dt); paintCmp(now);
     }
   }
   requestAnimationFrame(frame);
   addEventListener('resize', () => { paintHero(last); paintCmp(last); });
-  return { relabel() { const s = state; state = '-'; setWord(s === '-' ? '' : s); if (!done) result.textContent = ''; } };
+  return { relabel() { const s = state; state = '-'; setWord(s === '-' ? '' : s); if (!done) result.textContent = t('Arrastra la caja torácica para girarla.', 'Drag the ribcage to turn it.'); } };
 }

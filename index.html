@@ -11,8 +11,8 @@
 <link rel="icon" href="img/icon.png" type="image/png">
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="preload" href="fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
-<!-- version:start --><script type="importmap">{"imports": {"./js/area.js": "./js/area.js?v=20261225104317", "./js/backend.js": "./js/backend.js?v=20261225104317", "./js/dom.js": "./js/dom.js?v=20261225104317", "./js/home.js": "./js/home.js?v=20261225104317", "./js/main.js": "./js/main.js?v=20261225104317", "./js/ribdata.js": "./js/ribdata.js?v=20261225104317", "./js/ribs.js": "./js/ribs.js?v=20261225104317"}}</script><!-- version:end -->
-<link rel="stylesheet" href="css/site.css?v=20261225104317">
+<!-- version:start --><script type="importmap">{"imports": {"./js/area.js": "./js/area.js?v=20261225105330", "./js/backend.js": "./js/backend.js?v=20261225105330", "./js/dom.js": "./js/dom.js?v=20261225105330", "./js/home.js": "./js/home.js?v=20261225105330", "./js/main.js": "./js/main.js?v=20261225105330", "./js/orbit.js": "./js/orbit.js?v=20261225105330", "./js/ribdata.js": "./js/ribdata.js?v=20261225105330", "./js/ribs.js": "./js/ribs.js?v=20261225105330"}}</script><!-- version:end -->
+<link rel="stylesheet" href="css/site.css?v=20261225105330">
 </head>
 <body>
 <a class="skip" href="#contenido" data-en="Skip to content">Saltar al contenido</a>
@@ -38,7 +38,8 @@
       <a class="btn" href="#registro" data-en="Request an appointment">Pedir cita</a>
     </div>
     <div class="hero-ribs">
-      <canvas id="ribs" role="img" aria-label="Dibujo de una caja torácica que se abre al inhalar y se cierra al exhalar"></canvas>
+      <canvas id="ribs" role="img" aria-label="Dibujo de una caja torácica que se abre al inhalar y se cierra al exhalar. Se puede girar."></canvas>
+      <div class="views" id="heroViews" role="group" aria-label="Vista"><button type="button" data-view="front" aria-pressed="true" data-en="Front">De frente</button><button type="button" data-view="side" aria-pressed="false" data-en="Side">De lado</button><button type="button" data-view="back" aria-pressed="false" data-en="Back">De espaldas</button></div>
       <button type="button" id="hold"><span id="holdWord">Mantén pulsado e inhala</span></button>
       <p id="result" aria-live="polite"></p>
     </div>
@@ -54,11 +55,12 @@
           <button type="button" data-mode="calm" data-en="Low and slow">Baja y lenta</button>
         </div>
         <div class="both"><p data-for="high" data-en="The chest and neck do the work. The upper ribs lift, the diaphragm barely moves, and each breath brings in little air, so you need more of them: here, 20 a minute.">Trabajan el pecho y el cuello. Las costillas de arriba se elevan, el diafragma apenas se mueve y cada respiración trae poco aire, así que necesitas más: aquí, 20 por minuto.</p>
-        <p data-for="calm" class="off" data-en="The diaphragm drops and the lower ribs open out to the sides. More air comes in with less effort, and the neck gets to rest. Here, 7 breaths a minute are enough.">El diafragma baja y las costillas inferiores se abren hacia los lados. Entra más aire con menos esfuerzo y el cuello descansa. Aquí bastan 7 respiraciones por minuto.</p></div>
+        <p data-for="calm" class="off" data-en="The diaphragm drops and the lower ribs open out to the sides. Seen from behind, the last ones spread like the wings of a butterfly. More air comes in with less effort, and the neck gets to rest. Here, 7 breaths a minute are enough.">El diafragma baja y las costillas inferiores se abren hacia los lados. Vistas desde atrás, las últimas se separan como las alas de una mariposa. Entra más aire con menos esfuerzo y el cuello descansa. Aquí bastan 7 respiraciones por minuto.</p></div>
         <p class="soft" data-en="Much of Daniela’s work is taking you from the first to the second, until it happens without thinking.">Gran parte del trabajo de Daniela es llevarte de la primera a la segunda, hasta que te salga sin pensar.</p>
       </div>
       <div class="cmp">
         <canvas id="cmpRibs" role="img" aria-label="Caja torácica animada con el diafragma resaltado"></canvas>
+        <div class="views" id="cmpViews" role="group" aria-label="Vista"><button type="button" data-view="front" aria-pressed="false" data-en="Front">De frente</button><button type="button" data-view="side" aria-pressed="false" data-en="Side">De lado</button><button type="button" data-view="back" aria-pressed="true" data-en="Back">De espaldas</button></div>
         <canvas id="cmpTrace" aria-hidden="true"></canvas>
       </div>
     </div>
@@ -136,6 +138,6 @@
     <p class="credit"><span data-en="Ribcage drawn from">Caja torácica dibujada a partir de</span> <a href="https://lifesciencedb.jp/bp3d/?lng=en">BodyParts3D</a>, © The Database Center for Life Science, <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en">CC BY-SA 2.1 JP</a></p>
   </div>
 </footer>
-<script type="module" src="js/main.js?v=20261225104317"></script>
+<script type="module" src="js/main.js?v=20261225105330"></script>
 </body>
 </html>

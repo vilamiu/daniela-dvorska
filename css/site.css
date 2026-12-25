@@ -43,11 +43,18 @@ button{cursor:pointer}
 .hero-text{position:relative;z-index:2}
 .lede{font-size:clamp(1.15rem,1.5vw,1.4rem);margin:1.1em 0 1.6em;max-width:34ch;line-height:1.42}
 .hero-ribs{display:grid;justify-items:center;position:relative;z-index:1}
-#ribs{width:100%;height:min(53svh,630px);display:block}
+#ribs{width:100%;height:min(49svh,600px);display:block}
 #hold{margin-top:4px;width:min(100%,370px);height:60px;border:2px solid var(--ink);border-radius:999px;background:none;font-weight:600;font-size:1.2rem;line-height:1;padding:.25em 8px 0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;white-space:nowrap;overflow:hidden;transition:background .2s,color .2s}
 #hold.on{background:var(--ink);color:#fff}
 #result{min-height:3em;margin-top:12px;text-align:center;max-width:46ch;line-height:1.4;font-size:1.05rem}
 #trace{position:absolute;left:0;right:0;bottom:0;width:100%;height:136px;background:#fff;pointer-events:none}
+
+.turns{cursor:grab;touch-action:pan-y}.turns:active{cursor:grabbing}
+.views{display:flex;justify-content:center;gap:4px 18px}
+.views button{border:0;background:none;min-height:44px;padding:6px 4px 0;border-bottom:3px solid transparent;line-height:1.1}
+.views button:hover{border-color:currentColor}
+.views button[aria-pressed=true]{font-weight:640;border-color:var(--deep)}
+#dos .views button[aria-pressed=true]{border-color:var(--lilac)}
 
 /* Two patterns */
 #dos{background:var(--ink);color:#eef4fc;padding-block:clamp(72px,10vw,140px)}
@@ -144,6 +151,7 @@ details{border-top:1px solid var(--rule);padding-block:12px 8px}summary{cursor:p
 /* Exercise guide */
 .pacer{position:fixed;inset:0;z-index:20;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;justify-items:center;text-align:center;padding:20px var(--gut) 28px;background:var(--blue)}
 .pacer .bar{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:600}
+@media(max-width:600px){.pacer .bar{flex-wrap:wrap}.pacer .views{order:3;width:100%}}
 .pacer canvas{width:100%;height:100%;min-height:0}
 .pacer .cue{font-size:clamp(2.4rem,7vw,5rem);font-weight:560;line-height:1.1;white-space:nowrap}
 .pacer .left{font-size:1.2rem;min-height:1.6em}
@@ -153,6 +161,7 @@ details{border-top:1px solid var(--rule);padding-block:12px 8px}summary{cursor:p
   #hero{grid-template-columns:minmax(0,1fr);padding:28px var(--gut) 124px;min-height:0;gap:8px}
   .lede{margin:.8em 0 1.1em;max-width:none}
   #ribs{height:min(38svh,380px);width:min(100%,440px)}
+  .views{gap:4px 14px}
   .duo,.cols,.gate{grid-template-columns:minmax(0,1fr)}
   #cita .acts{justify-content:flex-start}
   #trace{height:104px}
