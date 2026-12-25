@@ -7,10 +7,8 @@ import data from './ribdata.js';
 
 // From the logo: the ground goes from its pale blue to its lavender as the breath fills.
 export const OUT = '#b4cce9', IN = '#cfcbe8', INK = '#12375a', DEEP = '#0079b3';
-export const PATTERNS = {
-  calm: { up: 0.45, low: 1.15, dia: 1, lift: 0 },        // diaphragm drops, lower ribs open
-  high: { up: 1.15, low: 0.1, dia: 0.12, lift: 0.07 },   // upper ribs lift, diaphragm barely moves
-};
+// How a relaxed, deep breath is shared out: the lower ribs and the diaphragm do most of the work
+export const CALM = { up: 0.45, low: 1.15, dia: 1, lift: 0 };
 const PI = Math.PI, HEIGHT = 2.74, TURN = 11 * PI / 180;
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -72,7 +70,7 @@ function pose(v, pat) {
 // Engraved lines run along each bar: these are their places around its oval section
 const ROUND = []; for (const side of [1, -1]) for (const q of [-0.8, -0.4, 0, 0.4, 0.8]) ROUND.push([q, side * Math.sqrt(1 - q * q)]);
 
-export function drawRibs(canvas, v, { pattern = PATTERNS.calm, yaw = 0, pitch = 0.07, ink = INK, blood = DEEP, ground = '#ffffff', bone = '#ffffff', zoom = 1, trail = false } = {}) {
+export function drawRibs(canvas, v, { pattern = CALM, yaw = 0, pitch = 0.07, ink = INK, blood = DEEP, ground = '#ffffff', bone = '#ffffff', zoom = 1, trail = false } = {}) {
   const { w, h, d } = fit(canvas);
   if (!w || !h) return;
   const c = canvas.getContext('2d'); c.clearRect(0, 0, w, h);
@@ -177,18 +175,20 @@ export function drawRibs(canvas, v, { pattern = PATTERNS.calm, yaw = 0, pitch = 
   c.globalAlpha = 1;
 }
 
-// A strip of breath: the last few seconds of v, newest value at `pen` (0..1 of the width).
-export function drawTrace(canvas, samples, now, { seconds = 24, pen = 1, color = INK, dot = DEEP, width = 2 } = {}) {
+// Chest and belly side by side over the last few seconds, as two sensors would record them. The dotted line is the level
+// the body rests at after a calm breath out. samples: [time, chest, belly]
+export function drawPair(canvas, samples, now, { seconds = 16, chest = '#cfcbe8', belly = '#7cc4f2', rest = '#ffffff' } = {}) {
   const { w, h, d } = fit(canvas);
   if (!w || !h) return;
   const c = canvas.getContext('2d'); c.clearRect(0, 0, w, h);
-  const pad = 8 * d, px = w * pen - (pen === 1 ? pad : 0), X = (t) => px - (now - t) / seconds * w, Y = (v) => h - pad - v * (h - 2 * pad);
-  c.strokeStyle = color; c.lineWidth = width * d; c.lineJoin = 'round'; c.beginPath();
-  let first = true;
-  for (const [t, v] of samples) { const x = X(t); if (x < -40) continue; first ? c.moveTo(x, Y(v)) : c.lineTo(x, Y(v)); first = false; }
-  c.stroke();
-  const last = samples[samples.length - 1];
-  if (last) { c.fillStyle = dot; c.beginPath(); c.arc(X(last[0]), Y(last[1]), 5 * d, 0, 7); c.fill(); }
+  const pad = 8 * d, px = w - pad, X = (t) => px - (now - t) / seconds * w, Y = (v) => h - pad - (v + 0.66) / 2.0 * (h - 2 * pad);
+  c.strokeStyle = rest; c.globalAlpha = 0.5; c.lineWidth = d; c.setLineDash([2 * d, 6 * d]); c.beginPath(); c.moveTo(0, Y(0)); c.lineTo(w, Y(0)); c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
+  c.lineWidth = 2.5 * d; c.lineJoin = 'round';
+  for (const [k, col] of [[2, belly], [1, chest]]) {
+    c.strokeStyle = c.fillStyle = col; c.beginPath(); let on = false;
+    for (const q of samples) { const x = X(q[0]); if (x < -20) continue; on ? c.lineTo(x, Y(q[k])) : c.moveTo(x, Y(q[k])); on = true; }
+    c.stroke(); const e = samples[samples.length - 1]; c.beginPath(); c.arc(X(e[0]), Y(e[k]), 4.5 * d, 0, 7); c.fill();
+  }
 }
 
 // The same strip drawn like the logo's ribbon: lavender to deep blue, thin at both ends.

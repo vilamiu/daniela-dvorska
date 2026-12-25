@@ -1,6 +1,7 @@
-// Home page: the hero ribcage you can breathe with, and the two-patterns comparison.
-import { drawRibs, drawTrace, drawRibbon, wave, mix, PATTERNS, OUT, IN, INK } from './ribs.js';
-import { orbit, FRONT, BACK } from './orbit.js';
+// Home page: the hero ribcage you can breathe with, and the breathing patterns.
+import { drawRibs, drawPair, drawRibbon, wave, mix, OUT, IN, INK } from './ribs.js';
+import { PATTERNS } from './patterns.js';
+import { orbit, FRONT } from './orbit.js';
 import { t } from './dom.js';
 
 const $ = (id) => document.getElementById(id);
@@ -48,28 +49,31 @@ export function startHome() {
     word.style.fontStretch = `${Math.round(80 + 45 * v)}%`;
   };
 
-  // Comparison
-  const cmpTurn = orbit($('cmpRibs'), { yaw: BACK, buttons: buttons('cmpViews'), onturn: paintSoon });
-  const cmp = $('cmpRibs'), cmpTrace = $('cmpTrace'), cmpSamples = [];
-  let amp = 0.38, mode = 'high', cv = 0, cphase = 0, blend = { ...PATTERNS.high };
+  // Breathing patterns
+  const cmpTurn = orbit($('cmpRibs'), { yaw: FRONT, buttons: buttons('cmpViews'), onturn: paintSoon });
+  const cmp = $('cmpRibs'), cmpTrace = $('cmpTrace'), picks = [...document.querySelectorAll('[data-mode]')];
+  let mode = 'calm', cmpSamples = [], clock = 0, since = 9, was = null, nowShape = null;
+  const BIG = 1.25;                                    // drawn a little larger than life
+  const shape = (m, at) => { const p = PATTERNS[m], q = p.at(at); return { c: q.c, a: q.a, up: p.up * q.c * BIG, low: p.low * q.c * BIG, dia: q.a * BIG, lift: p.lift * q.c }; };
   const setMode = (m) => {
-    mode = m;
-    for (const b of document.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed', String(b.dataset.mode === m));
+    mode = m; was = nowShape; since = 0; clock = 0;
+    for (const b of picks) b.setAttribute('aria-pressed', String(b.dataset.mode === m));
     for (const p of document.querySelectorAll('[data-for]')) p.classList.toggle('off', p.dataset.for !== m);
-    if (still.matches) { blend = { ...PATTERNS[m] }; cv = 1; paintCmp(performance.now() / 1000); }
+    cmpSamples = []; for (let k = 20; k > 0; k -= 0.04) { const q = PATTERNS[m].at(-k); cmpSamples.push([last - k, q.c, q.a]); }
+    if (still.matches) { nowShape = shape(m, 1.6); was = null; paintCmp(last); }
   };
   const paintCmp = (now) => {
-    drawRibs(cmp, cv, { pattern: blend, yaw: cmpTurn.yaw, pitch: cmpTurn.pitch, ink: '#dce8f6', blood: '#7cc4f2', ground: INK, bone: '#2f6496', trail: true });
-    drawTrace(cmpTrace, cmpSamples, now, { seconds: 24, color: '#dce8f6', dot: '#7cc4f2' });
+    if (!nowShape) nowShape = shape(mode, 0);
+    drawRibs(cmp, 1, { pattern: nowShape, yaw: cmpTurn.yaw, pitch: cmpTurn.pitch, ink: '#dce8f6', blood: '#7cc4f2', ground: INK, bone: '#2f6496', trail: true });
+    drawPair(cmpTrace, cmpSamples, now);
   };
-  for (const b of document.querySelectorAll('[data-mode]')) b.addEventListener('click', () => setMode(b.dataset.mode));
-  for (let k = 36; k > 0; k -= 0.05) cmpSamples.push([last - k, 0.38 * wave(-k, 1.4, 0, 1.6)]);
-  setMode('high');
+  for (const b of picks) b.addEventListener('click', () => setMode(b.dataset.mode));
+  setMode('calm');
 
   // Drawing pauses off screen; slide the past forward so the line carries on without a flat stretch
   const closeGap = (list, now) => { const gap = now - list[list.length - 1][0]; if (gap > 0.3) for (const x of list) x[0] += gap - 0.02; };
   const eye = new IntersectionObserver((es) => { for (const e of es) { if (e.target === hero) heroOn = e.isIntersecting; else cmpOn = e.isIntersecting; } });
-  eye.observe(hero); eye.observe($('dos'));
+  eye.observe(hero); eye.observe($('patrones'));
 
   function frame(ms) {
     requestAnimationFrame(frame);
@@ -89,11 +93,9 @@ export function startHome() {
       paintHero(now);
     }
     if (cmpOn && !still.matches) {
-      const goal = PATTERNS[mode]; const k = 1 - Math.exp(-dt / 0.6);
-      for (const key in goal) blend[key] += (goal[key] - blend[key]) * k;
-      const T = mode === 'high' ? 3 : 8.6; cphase = (cphase + dt / T) % 1;
-      cv = mode === 'high' ? wave(cphase * 3, 1.4, 0, 1.6) : wave(cphase * 8.6, 3.6, 0, 5);
-      amp += ((mode === 'high' ? 0.38 : 1) - amp) * k; closeGap(cmpSamples, now); cmpSamples.push([now, cv * amp]); if (cmpSamples.length > 2200) cmpSamples.splice(0, 500);
+      clock += dt; since += dt; const goal = shape(mode, clock);
+      if (was && since < 0.7) { const k = since / 0.7, e = k * k * (3 - 2 * k); nowShape = {}; for (const n in goal) nowShape[n] = was[n] + (goal[n] - was[n]) * e; } else nowShape = goal;
+      closeGap(cmpSamples, now); cmpSamples.push([now, goal.c, goal.a]); if (cmpSamples.length > 2200) cmpSamples.splice(0, 500);
       cmpTurn.step(dt); paintCmp(now);
     }
   }

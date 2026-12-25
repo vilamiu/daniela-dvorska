@@ -11,8 +11,8 @@
 <link rel="icon" href="img/icon.png" type="image/png">
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="preload" href="fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
-<!-- version:start --><script type="importmap">{"imports": {"./js/area.js": "./js/area.js?v=20261225105330", "./js/backend.js": "./js/backend.js?v=20261225105330", "./js/dom.js": "./js/dom.js?v=20261225105330", "./js/home.js": "./js/home.js?v=20261225105330", "./js/main.js": "./js/main.js?v=20261225105330", "./js/orbit.js": "./js/orbit.js?v=20261225105330", "./js/ribdata.js": "./js/ribdata.js?v=20261225105330", "./js/ribs.js": "./js/ribs.js?v=20261225105330"}}</script><!-- version:end -->
-<link rel="stylesheet" href="css/site.css?v=20261225105330">
+<!-- version:start --><script type="importmap">{"imports": {"./js/area.js": "./js/area.js?v=20261225110948", "./js/backend.js": "./js/backend.js?v=20261225110948", "./js/dom.js": "./js/dom.js?v=20261225110948", "./js/home.js": "./js/home.js?v=20261225110948", "./js/main.js": "./js/main.js?v=20261225110948", "./js/orbit.js": "./js/orbit.js?v=20261225110948", "./js/patterns.js": "./js/patterns.js?v=20261225110948", "./js/ribdata.js": "./js/ribdata.js?v=20261225110948", "./js/ribs.js": "./js/ribs.js?v=20261225110948"}}</script><!-- version:end -->
+<link rel="stylesheet" href="css/site.css?v=20261225110948">
 </head>
 <body>
 <a class="skip" href="#contenido" data-en="Skip to content">Saltar al contenido</a>
@@ -20,6 +20,7 @@
 <header class="top">
   <a class="brand" href="#inicio"><img src="img/logo.png" width="760" height="271" alt="Breathe to Move"></a>
   <nav aria-label="Principal">
+    <a class="wide" href="#patrones" data-en="Breathing patterns">Patrones</a>
     <a class="wide" href="#ayuda" data-en="When to come">Cuándo venir</a>
     <a class="wide" href="#visita" data-en="First visit">Primera visita</a>
     <a class="wide" href="#daniela">Daniela</a>
@@ -46,23 +47,77 @@
     <canvas id="trace" aria-hidden="true"></canvas>
   </section>
 
-  <section id="dos">
-    <div class="wrap duo">
-      <div>
-        <h2 data-en="One person, two ways of breathing">La misma persona, dos maneras de respirar</h2>
-        <div class="switch" role="group" aria-label="Comparar">
-          <button type="button" data-mode="high" data-en="High and fast">Alta y rápida</button>
-          <button type="button" data-mode="calm" data-en="Low and slow">Baja y lenta</button>
+  <section id="patrones">
+    <div class="wrap">
+      <h2 data-en="There are many ways to breathe">Hay muchas maneras de respirar</h2>
+      <p class="intro" data-en="Breathing changes with effort, stress and sleep, and that is healthy. The trouble starts when a pattern that works badly becomes a habit. A medical review groups these into five. Compare them with calm breathing.">La respiración cambia con el esfuerzo, el estrés y el sueño, y eso es sano. El problema empieza cuando un patrón que funciona mal se vuelve costumbre. Una revisión médica los agrupa en cinco. Compáralos con una respiración tranquila.</p>
+      <div class="picks" role="group" aria-label="Patrones de respiración">
+          <button type="button" data-mode="calm" aria-pressed="true" data-en="Calm">Tranquila</button>
+          <button type="button" data-mode="hyper" aria-pressed="false" data-en="Hyperventilation">Hiperventilación</button>
+          <button type="button" data-mode="sigh" aria-pressed="false" data-en="Frequent sighs">Suspiros frecuentes</button>
+          <button type="button" data-mode="chest" aria-pressed="false" data-en="Upper chest">Torácica alta</button>
+          <button type="button" data-mode="push" aria-pressed="false" data-en="Forced breath out">Espiración forzada</button>
+          <button type="button" data-mode="apart" aria-pressed="false" data-en="Chest and belly out of step">Pecho y abdomen a destiempo</button>
+      </div>
+      <div class="duo">
+        <div class="lines">
+          <canvas id="cmpTrace" aria-hidden="true"></canvas>
+          <p class="key"><span class="k-chest" data-en="Chest">Pecho</span><span class="k-belly" data-en="Belly">Abdomen</span><span class="k-rest" data-en="Resting level">Nivel de reposo</span></p>
         </div>
-        <div class="both"><p data-for="high" data-en="The chest and neck do the work. The upper ribs lift, the diaphragm barely moves, and each breath brings in little air, so you need more of them: here, 20 a minute.">Trabajan el pecho y el cuello. Las costillas de arriba se elevan, el diafragma apenas se mueve y cada respiración trae poco aire, así que necesitas más: aquí, 20 por minuto.</p>
-        <p data-for="calm" class="off" data-en="The diaphragm drops and the lower ribs open out to the sides. Seen from behind, the last ones spread like the wings of a butterfly. More air comes in with less effort, and the neck gets to rest. Here, 7 breaths a minute are enough.">El diafragma baja y las costillas inferiores se abren hacia los lados. Vistas desde atrás, las últimas se separan como las alas de una mariposa. Entra más aire con menos esfuerzo y el cuello descansa. Aquí bastan 7 respiraciones por minuto.</p></div>
-        <p class="soft" data-en="Much of Daniela’s work is taking you from the first to the second, until it happens without thinking.">Gran parte del trabajo de Daniela es llevarte de la primera a la segunda, hasta que te salga sin pensar.</p>
+        <div class="both" aria-live="polite">
+          <div data-for="calm">
+            <h3 data-en="Calm breathing">Respiración tranquila</h3>
+            <p data-en="The diaphragm drops, the lower ribs open, and the air leaves by itself, without pushing. At rest an adult takes 12 to 20 breaths a minute; here, 14. Turn it to the back: the last ribs spread like the wings of a butterfly.">El diafragma baja, las costillas inferiores se abren y el aire sale solo, sin empujar. En reposo, un adulto respira entre 12 y 20 veces por minuto; aquí, 14. Gírala de espaldas: las últimas costillas se separan como alas de mariposa.</p>
+            <dl><dt data-en="In daily life">En el día a día</dt><dd data-en="You hardly notice it. The neck and shoulders rest.">Casi no la notas. El cuello y los hombros descansan.</dd><dt data-en="In sport">En el deporte</dt><dd data-en="With effort it gets faster and deeper, and the belly starts helping to push the air out. That is normal.">Con el esfuerzo se vuelve más rápida y más profunda, y el abdomen empieza a ayudar a echar el aire. Es lo normal.</dd></dl>
+          </div>
+          <div data-for="hyper" class="off">
+            <h3 data-en="Hyperventilation">Hiperventilación</h3>
+            <p data-en="Breathing is faster, deeper or both, beyond what the body is asking for. The chest stays half full between one breath and the next.">Se respira más deprisa, más hondo o las dos cosas a la vez, por encima de lo que pide el cuerpo. El pecho se queda medio lleno entre una respiración y la siguiente.</p>
+            <dl><dt data-en="In daily life">En el día a día</dt><dd data-en="Breathlessness, dizziness, palpitations or tingling, even with healthy lungs.">Falta de aire, mareo, palpitaciones u hormigueo, incluso con los pulmones sanos.</dd><dt data-en="In sport">En el deporte</dt><dd data-en="Breathlessness and chest discomfort during exercise. In one study, these patients’ aerobic capacity was below what was predicted.">Ahogo y molestias en el pecho al hacer ejercicio. En un estudio, la capacidad aeróbica de estos pacientes quedaba por debajo de lo previsto.</dd></dl>
+          </div>
+          <div data-for="sigh" class="off">
+            <h3 data-en="Frequent sighs">Suspiros frecuentes</h3>
+            <p data-en="An uneven rhythm, broken by sighs of about three times the normal volume. Up to 15 in 15 minutes have been counted; here they come more often so you can see them.">Un ritmo irregular, roto por suspiros de unas tres veces el volumen normal. Se han contado hasta 15 en 15 minutos; aquí van más seguidos para que los veas.</p>
+            <dl><dt data-en="In daily life">En el día a día</dt><dd data-en="The feeling of never quite filling up, even sitting on the sofa.">La sensación de no llenarte nunca del todo, también sentado en el sofá.</dd><dt data-en="In sport">En el deporte</dt><dd data-en="With irregular breathing it is hard to match the breath to the stride, the stroke or the pedalling.">Con una respiración irregular cuesta acompasar el aire con la zancada, la brazada o el pedaleo.</dd></dl>
+          </div>
+          <div data-for="chest" class="off">
+            <h3 data-en="Upper chest breathing">Respiración torácica alta</h3>
+            <p data-en="The top of the chest, the neck and the shoulders do nearly everything. The lower ribs hardly open and the diaphragm moves little.">La parte alta del pecho, el cuello y los hombros hacen casi todo. Las costillas inferiores apenas se abren y el diafragma se mueve poco.</p>
+            <dl><dt data-en="In daily life">En el día a día</dt><dd data-en="Breathlessness, and tender muscles in the neck, shoulders and upper chest.">Falta de aire y músculos sensibles en el cuello, los hombros y la parte alta del pecho.</dd><dt data-en="In sport">En el deporte</dt><dd data-en="Air can pile up before it gets out, leaving less and less room. In a study of 34 people, those who breathed this way scored lower on a movement test, though that doesn’t prove it was the cause.">El aire puede acumularse sin llegar a salir, y cada vez cabe menos. En un estudio con 34 personas, quienes respiraban así puntuaban peor en una prueba de movimiento, aunque eso no demuestra que sea la causa.</dd></dl>
+          </div>
+          <div data-for="push" class="off">
+            <h3 data-en="Forced breathing out">Espiración forzada</h3>
+            <p data-en="The belly squeezes to push out air that should leave by itself. Breathing happens with the lungs emptier than normal, below the resting line.">El abdomen aprieta para echar un aire que debería salir solo. Se respira con los pulmones más vacíos de lo normal, por debajo de la línea de reposo.</p>
+            <dl><dt data-en="In daily life">En el día a día</dt><dd data-en="This is the least studied pattern, and little is known about how it affects daily life.">Es el patrón menos estudiado, y se sabe poco de cómo afecta al día a día.</dd><dt data-en="In sport">En el deporte</dt><dd data-en="Using the belly to push air out during hard effort is normal. Doing it at rest as well is what stands out.">Usar el abdomen para echar el aire en pleno esfuerzo es normal. Lo que llama la atención es hacerlo también en reposo.</dd></dl>
+          </div>
+          <div data-for="apart" class="off">
+            <h3 data-en="Chest and belly out of step">Pecho y abdomen a destiempo</h3>
+            <p data-en="The chest and belly should move together. Here one arrives late, as the two lines show. In the extreme case they move in opposite directions.">El pecho y el abdomen deberían moverse juntos. Aquí uno llega tarde, como se ve en las dos líneas. En el caso extremo se mueven al revés.</p>
+            <dl><dt data-en="In daily life">En el día a día</dt><dd data-en="Breathing takes more work for less result. A lung or muscle disease can also cause it, so it is worth having checked.">Se respira con más trabajo y menos resultado. También puede deberse a una enfermedad respiratoria o muscular, así que conviene consultarlo.</dd><dt data-en="In sport">En el deporte</dt><dd data-en="There is very little data in athletes. What is known is that this pattern moves air less effectively.">Hay muy pocos datos en deportistas. Lo que sí se sabe es que este patrón mueve el aire con menos eficacia.</dd></dl>
+          </div>
+        </div>
+        <div class="cmp">
+          <canvas id="cmpRibs" role="img" aria-label="Caja torácica animada que muestra el patrón elegido. Se puede girar."></canvas>
+          <div class="views" id="cmpViews" role="group" aria-label="Vista"><button type="button" data-view="front" aria-pressed="true" data-en="Front">De frente</button><button type="button" data-view="side" aria-pressed="false" data-en="Side">De lado</button><button type="button" data-view="back" aria-pressed="false" data-en="Back">De espaldas</button></div>
+        </div>
       </div>
-      <div class="cmp">
-        <canvas id="cmpRibs" role="img" aria-label="Caja torácica animada con el diafragma resaltado"></canvas>
-        <div class="views" id="cmpViews" role="group" aria-label="Vista"><button type="button" data-view="front" aria-pressed="false" data-en="Front">De frente</button><button type="button" data-view="side" aria-pressed="false" data-en="Side">De lado</button><button type="button" data-view="back" aria-pressed="true" data-en="Back">De espaldas</button></div>
-        <canvas id="cmpTrace" aria-hidden="true"></canvas>
-      </div>
+      <ul class="facts">
+        <li data-en="Breathing pattern disorders may affect up to 1 in 10 adults, and are more common in people with asthma.">Los trastornos del patrón respiratorio pueden afectar hasta a 1 de cada 10 adultos, y son más frecuentes en personas con asma.</li>
+        <li data-en="In a study of 50 people, those with one of these disorders reported less energy and a poorer social life than those with well-controlled asthma.">En un estudio con 50 personas, quienes tenían uno de estos trastornos decían tener menos energía y peor vida social que quienes tenían el asma bien controlada.</li>
+        <li data-en="Breathing can be retrained. It is the main treatment, though many of the studies are still small. Daniela’s work is to find out which pattern is yours, and why.">La respiración se puede reeducar. Es el tratamiento principal, aunque muchos estudios todavía son pequeños. El trabajo de Daniela es averiguar cuál es tu patrón y por qué.</li>
+      </ul>
+      <p class="care" data-en="The animations are simplified and can’t diagnose you. Several of these patterns also appear with asthma, COPD and other illnesses, so a doctor should rule those out first.">Las animaciones están simplificadas y no sirven para diagnosticarte. Varios de estos patrones aparecen también con el asma, la EPOC y otras enfermedades, así que primero debe descartarlas un médico.</p>
+      <details class="sources"><summary data-en="Where this comes from">De dónde sale esta información</summary><ul>
+          <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9487208" data-en="Boulding et al., 2016: the five patterns">Boulding et al., 2016: los cinco patrones</a></li>
+          <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6534396" data-en="Vidotto et al., 2019: symptoms, quality of life and treatment">Vidotto et al., 2019: síntomas, calidad de vida y tratamiento</a></li>
+          <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4933621" data-en="Depiazzi and Everard, 2016: breathlessness in sport">Depiazzi y Everard, 2016: falta de aire en el deporte</a></li>
+          <li><a href="https://kar.kent.ac.uk/id/document/3448963" data-en="Fratelli and Dickinson, 2025: athletes and retraining">Fratelli y Dickinson, 2025: deportistas y reeducación</a></li>
+          <li><a href="https://www.acc.org/latest-in-cardiology/articles/2022/05/11/12/24/dysfunctional-breathing-in-athletes" data-en="American College of Cardiology, 2022: signs in athletes">American College of Cardiology, 2022: señales en deportistas</a></li>
+          <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3924606" data-en="Bradley and Esformes, 2014: breathing and movement">Bradley y Esformes, 2014: respiración y movimiento</a></li>
+          <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6743552" data-en="Thomas et al., 2005: how many people">Thomas et al., 2005: cuántas personas</a></li>
+          <li><a href="https://pubmed.ncbi.nlm.nih.gov/20298312/" data-en="Clinical Respiratory Journal, 2008: comparison with asthma">Clinical Respiratory Journal, 2008: comparación con el asma</a></li>
+          <li><a href="https://www.ncbi.nlm.nih.gov/books/NBK470309/" data-en="StatPearls: normal resting rate">StatPearls: ritmo normal en reposo</a></li>
+      </ul></details>
     </div>
   </section>
 
@@ -138,6 +193,6 @@
     <p class="credit"><span data-en="Ribcage drawn from">Caja torácica dibujada a partir de</span> <a href="https://lifesciencedb.jp/bp3d/?lng=en">BodyParts3D</a>, © The Database Center for Life Science, <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en">CC BY-SA 2.1 JP</a></p>
   </div>
 </footer>
-<script type="module" src="js/main.js?v=20261225105330"></script>
+<script type="module" src="js/main.js?v=20261225110948"></script>
 </body>
 </html>
