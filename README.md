@@ -8,6 +8,8 @@ Public site plus accounts for patients and for Daniela. Static files, no build s
 - `js/ribdata.js`: the shape of a real rib cage, traced from BodyParts3D (© The Database Center for Life Science, CC BY-SA 2.1 Japan). That file keeps the same licence, and the credit in the footer has to stay.
 - `js/ribs.js`: the breathing ribcage in 3D. `js/orbit.js`: turning it by drag or view buttons. `js/home.js`: the hero and the breathing patterns. `js/patterns.js`: how each pattern moves, after Boulding et al. 2016; the sources are listed on the page.
 - `js/area.js`: sign-in, patient space, Daniela's space. `js/backend.js`: accounts and data.
+- `js/agenda.js`: booking for patients and the hours page for Daniela. `js/ui.js`: form pieces both use.
+- `google/Code.gs`: the booking program. It runs in Daniela's Google account (Apps Script), reads her calendar, books, and keeps the site and the calendar the same. After changing it, paste it there again and deploy a new version of the same deployment, so the link stays valid. `google/SETUP.md` has the setup.
 - `data/config.json`: `firebase: null` runs the trial version (invented patients, saved in the browser). Put the Firebase web config there to go live. `clinic` is a salted hash of Daniela's sign-in email; it only picks which screens to show.
 - `firebase/firestore.rules`: who can read and write what, enforced by the server. Replace `CLINIC_EMAIL` when pasting them into the console.
 

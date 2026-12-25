@@ -1,52 +1,19 @@
 // Sign-in, the patient's space and Daniela's space.
-import { h, t, fmtDay, fmtTime, dayStr } from './dom.js';
+import { h, t, fmtDay, fmtTime, dayStr, when } from './dom.js';
+import { explain, field, select, form, ask } from './ui.js';
+import { TYPE, PLACE, active, picker, scheduleView } from './agenda.js';
 import * as db from './backend.js';
 import { drawRibs, wave, mix, OUT, IN } from './ribs.js';
 import { orbit } from './orbit.js';
 
 const root = document.getElementById('area');
 const go = (hash) => { if (location.hash === '#' + hash) show(hash); else location.hash = hash; };
+let flash = '';        // said once, after a booking goes through
 let run = 0;            // stops an old view's animation or late data once another view is shown
 
 const PART = { morning: () => t('por la mañana', 'in the morning'), afternoon: () => t('por la tarde', 'in the afternoon'), any: () => t('a cualquier hora', 'any time') };
-const TYPE = { first: () => t('Primera visita', 'First visit'), follow: () => t('Visita de seguimiento', 'Follow-up visit') };
 const pattern = (e) => [t(`inhala ${e.inhale} s`, `in ${e.inhale} s`), e.hold ? t(`pausa ${e.hold} s`, `hold ${e.hold} s`) : null, t(`exhala ${e.exhale} s`, `out ${e.exhale} s`)].filter(Boolean).join(', ') + t(`, durante ${e.minutes} min`, `, for ${e.minutes} min`);
 
-function explain(e) {
-  const m = {
-    'auth/invalid-credential': t('El correo o la contraseña no coinciden. Revísalos o crea una cuenta.', 'That email and password don’t match. Check them or create an account.'),
-    'auth/email-already-in-use': t('Ya hay una cuenta con ese correo. Entra con ella.', 'There is already an account with that email. Sign in with it.'),
-    'auth/invalid-email': t('Revisa el correo: le falta algo.', 'Check the email address: something is missing.'),
-    'auth/weak-password': t('Elige una contraseña más larga.', 'Choose a longer password.'),
-    'auth/too-many-requests': t('Demasiados intentos. Espera unos minutos y vuelve a probar.', 'Too many attempts. Wait a few minutes and try again.'),
-    'auth/popup-blocked': t('El navegador ha bloqueado la ventana de Google. Permite las ventanas emergentes y vuelve a probar.', 'Your browser blocked the Google window. Allow pop-ups and try again.'),
-    'auth/user-mismatch': t('Elige la misma cuenta de Google con la que has entrado.', 'Choose the same Google account you signed in with.'),
-    'auth/network-request-failed': t('No hay conexión. Revisa tu internet y vuelve a probar.', 'No connection. Check your internet and try again.'),
-  };
-  m['auth/wrong-password'] = m['auth/user-not-found'] = m['auth/invalid-credential'];
-  if (!m[e.code]) console.error(e);
-  return m[e.code] || t('No se ha podido completar. Recarga la página y vuelve a probar.', 'That didn’t go through. Reload the page and try again.');
-}
-const field = (label, props, hint) => h('label.f', label, hint && h('small', hint), h('input', props));
-const select = (label, name, options, value) => h('label.f', label, h('select', { name }, options.map(([v, text]) => h('option', { value: v, selected: v === value }, text))));
-// A form whose button is locked while it works, and whose errors appear above that button.
-function form(kids, button, submit) {
-  const msg = h('p.msg', { role: 'alert' }), btn = h('button.btn', { type: 'submit' }, button);
-  return h('form', { onsubmit: async (e) => {
-    e.preventDefault(); if (btn.disabled) return; btn.disabled = true; msg.textContent = '';
-    try { await submit(Object.fromEntries(new FormData(e.target)), msg); } catch (x) { msg.classList.remove('ok'); msg.textContent = explain(x); }
-    btn.disabled = false;
-  } }, kids, msg, h('div', btn));
-}
-// Destructive or final actions ask once, in place.
-function ask(label, question, yes, action) {
-  const box = h('span.acts.tight');
-  const reset = () => box.replaceChildren(h('button.link', { type: 'button', onclick: () => {
-    const go = h('button.btn.small', { type: 'button', onclick: async () => { go.disabled = true; try { await action(); } catch (x) { box.replaceChildren(h('span.msg', explain(x))); } } }, yes);
-    box.replaceChildren(h('span', question), go, h('button.link', { type: 'button', onclick: reset }, t('No', 'No'))); go.focus();
-  } }, label));
-  reset(); return box;
-}
 const trialBar = () => db.isTrial() && h('div.trial', { role: 'note' }, h('p', t('Versión de prueba: los pacientes son inventados y todo se guarda solo en este navegador.', 'Trial version: the patients are invented and everything is saved only in this browser.')));
 
 function gate(...kids) {
@@ -128,43 +95,53 @@ function verifyView() {
 }
 
 // ---- Patient
-const upcoming = (list) => list.filter(a => a.status === 'confirmed' && a.at.slice(0, 10) >= dayStr()).sort((a, b) => a.at.localeCompare(b.at));
+const upcoming = (list) => list.filter(a => a.status === 'confirmed' && (a.end ? a.end > Date.now() : a.at.slice(0, 10) >= dayStr())).sort((a, b) => a.at.localeCompare(b.at));
 async function patientView() {
   const mine = run, uid = db.user().uid;
-  const [p, apps, exs] = await Promise.all([db.patient(uid), db.appointments(uid), db.exercises(uid)]);
+  const [p, apps, exs, s] = await Promise.all([db.patient(uid), db.appointments(uid), db.exercises(uid), db.agenda()]);
   if (mine !== run) return;
   if (!p) return finishView();
+  const live = active(s), said = flash; flash = '';
   const again = () => show('mi-espacio');
   const next = upcoming(apps), waiting = apps.filter(a => a.status === 'requested'), hadVisit = apps.some(a => a.status === 'confirmed' && a.at.slice(0, 10) < dayStr());
   const cancel = (a, label) => ask(label, t('¿Seguro?', 'Are you sure?'), t('Sí, cancelar', 'Yes, cancel'), async () => { await db.cancelAppointment(a.id); again(); });
   const visits = [
-    ...next.map(a => h('div.next', h('p.when', fmtDay(a.at)), h('p', t(`A las ${fmtTime(a.at)}. ${TYPE[a.type]()}.`, `At ${fmtTime(a.at)}. ${TYPE[a.type]()}.`)), cancel(a, t('Cancelar cita', 'Cancel appointment')))),
+    ...next.map(a => { const w = when(a); return h('div.next', h('p.when', w.day), h('p', t(`A las ${w.time}`, `At ${w.time}`), w.note, '. ', TYPE[a.type](), a.place && [', ', PLACE[a.place]().toLowerCase()], '.'), a.address && h('p', a.address),
+      a.place === 'online' && (a.meet ? h('p', h('a.btn', { href: a.meet, target: '_blank', rel: 'noopener' }, t('Entrar en la videollamada', 'Join the video call'))) : h('p', t('El enlace de la videollamada aparecerá aquí en breve.', 'The video call link will appear here shortly.'))),
+      h('div.acts.tight', live && a.start && h('button.link', { type: 'button', onclick: () => { slot.replaceChildren(book(a)); slot.scrollIntoView({ block: 'start' }); } }, t('Cambiar la hora', 'Change the time')), cancel(a, t('Cancelar cita', 'Cancel appointment')))); }),
     ...waiting.map(a => h('div.next.wait', h('p', h('b', t('Solicitud enviada', 'Request sent'))), h('p', t(`Has pedido el ${fmtDay(a.prefDate)}, ${PART[a.prefPart]()}. Aquí verás la hora cuando Daniela la confirme.`, `You asked for ${fmtDay(a.prefDate)}, ${PART[a.prefPart]()}. The time will show here once Daniela confirms it.`)), cancel(a, t('Cancelar solicitud', 'Cancel request')))),
   ];
-  const request = form([
+  const done = (msg) => { flash = msg; again(); scrollTo({ top: 0, behavior: 'instant' }); };
+  const book = (moving) => h('div', h('h2', moving ? t('Cambiar la hora', 'Change the time') : t('Reservar una cita', 'Book an appointment')),
+    picker({ s, moving, first: !hadVisit, email: p.email, done, back: () => slot.replaceChildren(book()) }));
+  const request = () => form([
     select(t('Tipo de visita', 'Kind of visit'), 'type', [['first', TYPE.first()], ['follow', TYPE.follow()]], hadVisit ? 'follow' : 'first'),
     h('div.pair', field(t('Día que prefieres', 'Preferred day'), { name: 'prefDate', type: 'date', required: true, min: dayStr(1), value: dayStr(7), id: 'reqDay' }),
       select(t('Momento', 'Time of day'), 'prefPart', [['morning', t('Mañana', 'Morning')], ['afternoon', t('Tarde', 'Afternoon')], ['any', t('Me da igual', 'Either')]], 'morning')),
   ], t('Pedir cita', 'Request appointment'), async (v) => { await db.requestAppointment(p, v); again(); });
 
-  root.replaceChildren(trialBar() || '', h('div.wrap',
-    h('div.head', h('h1', t(`Hola, ${p.name.split(' ')[0]}`, `Hello, ${p.name.split(' ')[0]}`))),
-    h('div.cols',
-      h('div',
+  const mineEx = h('div',
         h('section.sec', h('h2', t('Tus ejercicios', 'Your exercises')),
           exs.length ? h('ul.rows', exs.map(e => h('li', h('div', h('b', e.name), h('p.sub.cap', pattern(e)), e.note && h('p', e.note)),
             h('button.btn', { type: 'button', onclick: () => pacer(e) }, t('Empezar', 'Start')))))
-            : h('p.empty', t('Aquí aparecerán los ejercicios que Daniela te ponga después de tu visita.', 'The exercises Daniela gives you after your visit will appear here.')))),
+            : h('p.empty', t('Aquí aparecerán los ejercicios que Daniela te ponga después de tu visita.', 'The exercises Daniela gives you after your visit will appear here.'))));      // first once there are any
+  const slot = h('section.sec', live ? book() : [h('h2', t('Pedir una cita', 'Request an appointment')), request()]);
+
+  root.replaceChildren(trialBar() || '', h('div.wrap',
+    h('div.head', h('h1', t(`Hola, ${p.name.split(' ')[0]}`, `Hello, ${p.name.split(' ')[0]}`))),
+    h('div.cols',
+      exs.length > 0 && mineEx,
       h('div',
-        h('section.sec', h('h2', t('Tus citas', 'Your appointments')), visits.length ? visits : h('p.empty', t('No tienes ninguna cita. Pide una aquí abajo.', 'You have no appointments. Request one below.'))),
-        h('section.sec', h('h2', t('Pedir una cita', 'Request an appointment')), request),
+        h('section.sec', h('h2', t('Tus citas', 'Your appointments')), said && h('p.said', { role: 'status' }, said), visits.length ? visits : h('p.empty', live ? t('No tienes ninguna cita. Reserva una aquí abajo.', 'You have no appointments. Book one below.') : t('No tienes ninguna cita. Pide una aquí abajo.', 'You have no appointments. Request one below.'))),
+        slot,
         h('section.sec', h('h2', t('Tus datos', 'Your details')),
           form([h('div.pair', field(t('Nombre y apellidos', 'Full name'), { name: 'name', required: true, maxLength: 120, value: p.name, id: 'meName' }), field(t('Teléfono', 'Phone'), { name: 'phone', type: 'tel', maxLength: 40, value: p.phone || '', id: 'mePhone' })), h('p.hint', p.email)],
             t('Guardar cambios', 'Save changes'), async (v, msg) => { await db.updatePatient(uid, { name: v.name.trim(), phone: v.phone.trim() }); msg.classList.add('ok'); msg.textContent = t('Cambios guardados.', 'Changes saved.'); }),
           h('details', { style: 'margin-top:28px' }, h('summary', t('Eliminar mi cuenta', 'Delete my account')),
             h('p', t('Se borran tus datos, tus citas y tus ejercicios de esta web. No se puede deshacer.', 'Your details, appointments and exercises are erased from this site. This can’t be undone.')),
             form([!db.isTrial() && !db.user().google && field(t('Tu contraseña', 'Your password'), { name: 'password', type: 'password', required: true, autocomplete: 'current-password', id: 'delPass' })],
-              t('Eliminar mi cuenta', 'Delete my account'), async (v) => { await db.removeAccount(v.password); go('inicio'); })))))));
+              t('Eliminar mi cuenta', 'Delete my account'), async (v) => { await db.removeAccount(v.password); go('inicio'); })))),
+      !exs.length && mineEx)));
 }
 
 // Full-screen guide: the ribcage sets the pace.
@@ -196,12 +173,15 @@ function pacer(e) {
 
 // ---- Daniela
 const clinicTop = (title, tab) => [h('div.head', h('h1', title)), h('nav.tabs', { 'aria-label': t('Secciones', 'Sections') },
-  h('a', { href: '#mi-espacio', 'aria-current': tab === 'day' && 'page' }, t('Citas', 'Appointments')), h('a', { href: '#pacientes', 'aria-current': tab === 'people' && 'page' }, t('Pacientes', 'Patients')))];
+  h('a', { href: '#mi-espacio', 'aria-current': tab === 'day' && 'page' }, t('Citas', 'Appointments')), h('a', { href: '#pacientes', 'aria-current': tab === 'people' && 'page' }, t('Pacientes', 'Patients')),
+  !db.isTrial() && h('a', { href: '#horario', 'aria-current': tab === 'hours' && 'page' }, t('Horario', 'Hours')))];
 const whenFields = (day, time) => [field(t('Día', 'Day'), { name: 'day', type: 'date', required: true, value: day }), field(t('Hora', 'Time'), { name: 'time', type: 'time', required: true, value: time, step: 300 })];
+const whereField = (s) => active(s, true) && select(t('Dónde', 'Where'), 'place', [['online', PLACE.online()], ['clinic', PLACE.clinic()]], s.online ? 'online' : 'clinic');
+const about = (a) => h('p.sub', `${fmtTime(a.at)}, ${TYPE[a.type]().toLowerCase()}${a.place ? ', ' + PLACE[a.place]().toLowerCase() : ''}`, a.meet && [', ', h('a', { href: a.meet, target: '_blank', rel: 'noopener' }, t('entrar', 'join'))]);
 const person = (a) => h('a.person', { href: '#paciente-' + a.uid }, h('b', a.name));
 
 async function clinicView() {
-  const mine = run, apps = await db.appointments();
+  const mine = run, [apps, s] = await Promise.all([db.appointments(), db.agenda()]);
   if (mine !== run) return;
   const again = () => show('mi-espacio');
   const asks = apps.filter(a => a.status === 'requested').sort((a, b) => a.prefDate.localeCompare(b.prefDate)), next = upcoming(apps);
@@ -210,12 +190,12 @@ async function clinicView() {
     h('div.cols',
       h('section.sec', h('h2', t('Agenda', 'Schedule')),
         days.length ? days.map(d => h('div', { style: 'margin-top:26px' }, h('h3.cap', d === dayStr() ? t('Hoy', 'Today') : d === dayStr(1) ? t('Mañana', 'Tomorrow') : fmtDay(d)),
-          h('ul.rows', next.filter(a => a.at.startsWith(d)).map(a => h('li', h('div', person(a), h('p.sub', `${fmtTime(a.at)}, ${TYPE[a.type]().toLowerCase()}`)),
+          h('ul.rows', next.filter(a => a.at.startsWith(d)).map(a => h('li', h('div', person(a), about(a)),
             ask(t('Cancelar', 'Cancel'), t('¿Cancelar?', 'Cancel it?'), t('Sí', 'Yes'), async () => { await db.cancelAppointment(a.id); again(); }))))))
           : h('p.empty', t('No hay citas confirmadas. Cuando confirmes una solicitud, aparecerá aquí.', 'No confirmed appointments. When you confirm a request, it will appear here.'))),
       h('section.sec', h('h2', t('Por confirmar', 'To confirm')),
         asks.length ? h('ul.rows', asks.map(a => h('li', h('div.full', person(a), h('p.sub', t(`${TYPE[a.type]()}. Prefiere el ${fmtDay(a.prefDate)}, ${PART[a.prefPart]()}.`, `${TYPE[a.type]()}. Prefers ${fmtDay(a.prefDate)}, ${PART[a.prefPart]()}.`))),
-          h('div.full', form(whenFields(a.prefDate, a.prefPart === 'afternoon' ? '16:00' : '10:00'), t('Confirmar', 'Confirm'), async (v) => { await db.confirmAppointment(a.id, `${v.day}T${v.time}`); again(); }),
+          h('div.full', form([whenFields(a.prefDate, a.prefPart === 'afternoon' ? '16:00' : '10:00'), whereField(s)], t('Confirmar', 'Confirm'), async (v) => { await db.confirmAppointment(a, `${v.day}T${v.time}`, v.place); again(); }),
             ask(t('No puedo atenderla', 'I can’t take it'), t('¿Rechazar la solicitud?', 'Decline the request?'), t('Sí', 'Yes'), async () => { await db.cancelAppointment(a.id); again(); })))))
           : h('p.empty', t('Todo confirmado. Las nuevas solicitudes llegan aquí.', 'All confirmed. New requests arrive here.'))))));
 }
@@ -234,7 +214,7 @@ async function peopleView() {
 }
 
 async function personView(uid) {
-  const mine = run, [p, apps, exs] = await Promise.all([db.patient(uid), db.appointments(uid), db.exercises(uid)]);
+  const mine = run, [p, apps, exs, s] = await Promise.all([db.patient(uid), db.appointments(uid), db.exercises(uid), db.agenda()]);
   if (mine !== run) return;
   if (!p) return go('pacientes');
   const again = () => show('paciente-' + uid), num = (label, name, value, min, max) => field(label, { name, type: 'number', required: true, min: String(min), max: String(max), value: String(value), inputmode: 'numeric' });
@@ -252,15 +232,20 @@ async function personView(uid) {
           field(t('Indicación', 'Instruction'), { name: 'note', maxLength: 240, id: 'exNote' }, t('Postura o en qué fijarse. Opcional.', 'Position or what to notice. Optional.'))],
         t('Poner ejercicio', 'Give exercise'), async (v) => { await db.addExercise(uid, { name: v.name.trim(), inhale: +v.inhale, hold: +v.hold, exhale: +v.exhale, minutes: +v.minutes, note: v.note.trim() }); again(); })),
       h('section.sec', h('h2', t('Citas', 'Appointments')),
-        next.length ? h('ul.rows', next.map(a => h('li', h('div', h('b.cap', { style: 'display:block' }, fmtDay(a.at)), h('p.sub', `${fmtTime(a.at)}, ${TYPE[a.type]().toLowerCase()}`)), ask(t('Cancelar', 'Cancel'), t('¿Cancelar?', 'Cancel it?'), t('Sí', 'Yes'), async () => { await db.cancelAppointment(a.id); again(); }))))
+        next.length ? h('ul.rows', next.map(a => h('li', h('div', h('b.cap', { style: 'display:block' }, fmtDay(a.at)), about(a)), ask(t('Cancelar', 'Cancel'), t('¿Cancelar?', 'Cancel it?'), t('Sí', 'Yes'), async () => { await db.cancelAppointment(a.id); again(); }))))
           : h('p.empty', t('Sin citas próximas.', 'No upcoming appointments.')),
         h('h3', { style: 'margin-top:40px' }, t('Dar una cita', 'Book an appointment')),
-        form([h('div.pair', whenFields(dayStr(7), '10:00')), select(t('Tipo de visita', 'Kind of visit'), 'type', [['follow', TYPE.follow()], ['first', TYPE.first()]], apps.some(a => a.status === 'confirmed' && a.at.slice(0, 10) < dayStr()) ? 'follow' : 'first')],
-          t('Dar cita', 'Book appointment'), async (v) => { await db.giveAppointment(p, `${v.day}T${v.time}`, v.type); again(); })))));
+        form([h('div.pair', whenFields(dayStr(7), '10:00')), select(t('Tipo de visita', 'Kind of visit'), 'type', [['follow', TYPE.follow()], ['first', TYPE.first()]], apps.some(a => a.status === 'confirmed' && a.at.slice(0, 10) < dayStr()) ? 'follow' : 'first'), whereField(s)],
+          t('Dar cita', 'Book appointment'), async (v) => { await db.giveAppointment(p, `${v.day}T${v.time}`, v.type, v.place); again(); })))));
+}
+
+async function hoursView() {
+  const mine = run, [s, apps] = await Promise.all([db.agenda(), db.appointments()]);
+  if (mine === run) root.replaceChildren(h('div.wrap', clinicTop(t('Horario', 'Hours'), 'hours'), scheduleView(s, upcoming(apps), () => show('horario'))));
 }
 
 // ---- Which view
-export const isArea = (hash) => /^(entrar|registro|mi-espacio|pacientes|paciente-.+)$/.test(hash);
+export const isArea = (hash) => /^(entrar|registro|mi-espacio|pacientes|horario|paciente-.+)$/.test(hash);
 export async function show(hash) {
   const mine = ++run;
   try {
@@ -269,7 +254,7 @@ export async function show(hash) {
     const u = db.user();
     if (!u) return hash === 'registro' ? registerView() : loginView();
     if (!u.verified) return verifyView();
-    if (u.clinic) return hash === 'pacientes' ? await peopleView() : hash.startsWith('paciente-') ? await personView(hash.slice(9)) : await clinicView();
+    if (u.clinic) return hash === 'pacientes' ? await peopleView() : hash === 'horario' && !db.isTrial() ? await hoursView() : hash.startsWith('paciente-') ? await personView(hash.slice(9)) : await clinicView();
     return await patientView();
   } catch (e) {
     if (mine !== run) return;

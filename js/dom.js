@@ -35,3 +35,12 @@ const parts = (s) => { const [d, hm = '12:00'] = s.split('T'); const [y, m, dd] 
 export const fmtDay = (s) => parts(s).toLocaleDateString(loc(), { weekday: 'long', day: 'numeric', month: 'long' });
 export const fmtTime = (s) => parts(s).toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit' });
 export const dayStr = (offset = 0) => { const d = new Date(); d.setDate(d.getDate() + offset); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+
+// Clinic time, and the visitor's own when they are somewhere else (video calls only).
+export const ZONE = 'Atlantic/Canary', HERE = Intl.DateTimeFormat().resolvedOptions().timeZone || ZONE;
+export const wall = (ms, zone = ZONE) => new Date(ms).toLocaleString('sv-SE', { timeZone: zone }).replace(' ', 'T').slice(0, 16);
+export const away = (ms) => wall(ms) !== wall(ms, HERE);
+export function when(a) {
+  if (!a.start || a.place !== 'online' || !away(a.start)) return { day: fmtDay(a.at), time: fmtTime(a.at), note: '' };
+  const w = wall(a.start, HERE); return { day: fmtDay(w), time: fmtTime(w), note: t(` en tu zona (${fmtTime(a.at)} en Canarias)`, ` your time (${fmtTime(a.at)} in the Canaries)`) };
+}

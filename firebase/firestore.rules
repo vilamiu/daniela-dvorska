@@ -7,10 +7,19 @@ service cloud.firestore {
     function verified() { return signedIn() && request.auth.token.email_verified == true; }
     function clinic()   { return verified() && request.auth.token.email == 'CLINIC_EMAIL'; }
     function mine()     { return signedIn() && resource.data.uid == request.auth.uid; }
+    // The booking program in Daniela's Google account. She links it from the site, which stores its id in settings/agenda.
+    function agenda()   { return signedIn() && request.auth.uid == get(/databases/$(database)/documents/settings/agenda).data.uid; }
     function short(v, n) { return v is string && v.size() <= n; }
+
+    // Working hours and the link to the booking program. Nothing about patients in here.
+    match /settings/agenda {
+      allow read: if verified() || agenda();
+      allow write: if clinic();
+    }
 
     match /patients/{uid} {
       allow read: if clinic() || (signedIn() && request.auth.uid == uid);
+      allow get: if agenda();
       allow create: if signedIn() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['name', 'email', 'phone', 'consentAt'])
         && request.resource.data.email == request.auth.token.email
@@ -22,18 +31,18 @@ service cloud.firestore {
     }
 
     match /appointments/{id} {
-      allow read: if clinic() || (verified() && mine());
-      // A patient can only ask; Daniela sets the time.
-      allow create: if clinic() || (verified()
+      allow read: if clinic() || (verified() && mine()) || agenda();
+      // A patient can only ask here. Booked hours are written by the booking program, after checking the calendar.
+      allow create: if clinic() || agenda() || (verified()
         && request.resource.data.keys().hasOnly(['uid', 'name', 'type', 'prefDate', 'prefPart', 'status', 'at', 'createdAt'])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.status == 'requested' && request.resource.data.at == null
         && request.resource.data.type in ['first', 'follow'] && request.resource.data.prefPart in ['morning', 'afternoon', 'any']
         && short(request.resource.data.name, 120) && short(request.resource.data.prefDate, 10));
-      allow update: if clinic() || (verified() && mine()
+      allow update: if clinic() || agenda() || (verified() && mine()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
         && request.resource.data.status == 'cancelled');
-      allow delete: if clinic() || mine();
+      allow delete: if clinic() || agenda() || mine();
     }
 
     match /exercises/{id} {
