@@ -152,7 +152,7 @@ async function patientView() {
           exs.length ? h('ul.rows', exs.map(e => h('li', h('div', h('b', e.name), h('p.sub.cap', pattern(e)), e.note && h('p', e.note)),
             h('button.btn', { type: 'button', onclick: () => pacer(e) }, t('Empezar', 'Start')))))
             : h('p.empty', t('Aquí aparecerán los ejercicios que Daniela te ponga después de tu visita.', 'The exercises Daniela gives you after your visit will appear here.'))));      // first once there are any
-  const slot = h('section.sec', live ? book() : [h('h2', t('Pedir una cita', 'Request an appointment')), request()]);
+  const slot = h('section.sec', live ? book() : [h('h2', t('Pedir una cita', 'Request an appointment', 'Požiadajte o termín')), request()]);
 
   root.replaceChildren(trialBar() || '', h('div.wrap',
     h('div.head', h('h1', t(`Hola, ${p.name.split(' ')[0]}`, `Hello, ${p.name.split(' ')[0]}`, `Dobrý deň, ${p.name.split(' ')[0]}`))),
