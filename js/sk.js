@@ -32,6 +32,7 @@ export const SK = {
   'Why it matters': 'Prečo je to dôležité',
   'When these ribs open, the lungs have more room and each breath takes less effort. The ribs are joined to the spine, so their movement also helps keep the chest and back mobile. If they are stiff, the neck and shoulders work harder, and turning or arching your back can be more difficult.': 'Keď sa tieto rebrá roztvoria, pľúca majú viac miesta a na každý nádych stačí menej námahy. Rebrá sú spojené s chrbticou, preto ich pohyb pomáha udržiavať pohyblivý aj hrudník a chrbát. Ak sú stuhnuté, viac pracujú krk a ramená a môže byť pre vás ťažšie otočiť trup alebo sa zakloniť.',
   'StatPearls: how each group of ribs moves': 'StatPearls: ako sa pohybujú jednotlivé skupiny rebier',
+  'In this animation: 14 breaths a minute': 'V tejto animácii: 14 nádychov za minútu',
   'You hardly notice it. The neck and shoulders rest.': 'Takmer ho nevnímate. Krk a ramená odpočívajú.',
   'In sport': 'V športe',
   'With effort it gets faster and deeper, and the belly starts helping to push the air out. That is normal.': 'Pri námahe sa zrýchli a prehĺbi a brucho začne pomáhať vytláčať vzduch von. To je normálne.',
