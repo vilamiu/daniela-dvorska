@@ -2,6 +2,7 @@
 import { drawRibs, drawPair, drawRibbon, wave, mix, OUT, IN, INK } from './ribs.js';
 import { PATTERNS } from './patterns.js';
 import { orbit, FRONT } from './orbit.js';
+import { startMap } from './bodymap.js';
 import { t } from './dom.js';
 
 const $ = (id) => document.getElementById(id);
@@ -103,8 +104,9 @@ export function startHome() {
   requestAnimationFrame(frame);
   addEventListener('resize', () => { paintHero(last); paintCmp(last); });
   // The lungs further down are a bigger download, so they wait until the reader is getting close
+  const map = startMap();
   let lungs = null;
   const soon = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { soon.disconnect(); import('./lungview.js').then((m) => { lungs = m.startLungs(); }).catch((e) => console.error(e)); } }, { rootMargin: '1200px 0px' });
   soon.observe($('pulmones'));
-  return { relabel() { lungs?.relabel(); const s = state; state = '-'; setWord(s === '-' ? '' : s); if (!done) result.textContent = t('Arrastra la caja torácica para girarla.', 'Drag the ribcage to turn it.'); } };
+  return { relabel() { map.relabel(); lungs?.relabel(); const s = state; state = '-'; setWord(s === '-' ? '' : s); if (!done) result.textContent = t('Arrastra la caja torácica para girarla.', 'Drag the ribcage to turn it.'); } };
 }
