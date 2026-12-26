@@ -9,7 +9,7 @@ export const SK = {
   'First visit': 'Prvá návšteva',
   'Physiotherapy that starts with how you breathe': 'Fyzioterapia, ktorá sa začína vaším dychom',
   'Breathe to Move is the clinic of Daniela Dvorska, a physiotherapist specialised in breathing. It opens in Tenerife in 2027.': 'Breathe to Move je ambulancia Daniely Dvorskej, fyzioterapeutky so špecializáciou na dýchanie. Na Tenerife sa otvára v roku 2027.',
-  'Request an appointment': 'Požiadať o termín',
+  'Request an appointment': 'Rezervovať termín',
   'Front': 'Spredu',
   'Side': 'Zboku',
   'Back': 'Zozadu',
