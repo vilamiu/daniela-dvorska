@@ -110,12 +110,18 @@ export function scheduleView(saved, booked, again) {
   const hits = off.flatMap(r => booked.filter(a => a.at.slice(0, 10) >= r.split('/')[0] && a.at.slice(0, 10) <= r.split('/')[1]));
 
   const status = h('p', { role: 'status' }, s.url ? t('Comprobando la conexión…', 'Checking the link…') : t('Todavía sin conectar. Al conectarlo, las citas entran solas en tu calendario, y lo que tengas apuntado en él deja de ofrecerse.', 'Not linked yet. Once linked, appointments go into your calendar by themselves, and anything you have in it stops being offered.'));
-  if (s.url) db.callAgenda('check').then(r => { status.textContent = t(`Conectado con ${r.calendar}.`, `Linked to ${r.calendar}.`); }, (x) => { status.className = 'msg'; status.textContent = explain(x); });
+  const extra = h('div'), alsoForm = (now) => extra.replaceChildren(form([field(t('Tu otro calendario', 'Your other calendar'), { name: 'calendar', type: 'email', required: !now, value: now || '', autocomplete: 'off' },
+    t('Las horas ocupadas en él tampoco se ofrecerán. Antes, compártelo con la cuenta de arriba.', 'Hours when you are busy in it won’t be offered either. Share it with the account above first.'))], t('Guardar', 'Save'),
+    async (v, msg) => { await db.callAgenda('also', { calendar: v.calendar }); msg.classList.add('ok'); msg.textContent = v.calendar ? t('Guardado. También se mira ese calendario.', 'Saved. That calendar is checked too.') : t('Guardado. Ya no se mira ningún otro.', 'Saved. No other calendar is checked now.'); }));
+  if (s.url) db.callAgenda('check').then(r => {
+    status.textContent = t(`Conectado con ${r.calendar}.`, `Linked to ${r.calendar}.`) + (r.notify ? t(` Las citas nuevas, los cambios y las cancelaciones te llegan a ${r.notify}.`, ` New bookings, changes and cancellations are emailed to ${r.notify}.`) : '');
+    if (r.notify) alsoForm(r.also);
+  }, (x) => { status.className = 'msg'; status.textContent = explain(x); if (x.code === 'agenda/shared') alsoForm(''); });
   const link = form([field(t('Enlace de la aplicación web', 'Web app link'), { name: 'link', type: 'url', required: true, placeholder: 'https://script.google.com/…/exec', autocomplete: 'off' })],
     t('Conectar', 'Link'), async (v) => { await db.linkAgenda(v.link); again(); });
 
   return h('div.cols.hours', h('section.sec', main), h('div',
-    h('section.sec', h('h2', 'Google Calendar'), status, s.url ? h('details', { style: 'margin-top:18px' }, h('summary', t('Cambiar el enlace', 'Change the link')), link) : link),
+    h('section.sec', h('h2', 'Google Calendar'), status, extra, s.url ? h('details', { style: 'margin-top:18px' }, h('summary', t('Cambiar el enlace', 'Change the link')), link) : link),
     h('section.sec', h('h2', t('Días libres', 'Days off')),
       off.length ? h('ul.rows', off.map(r => h('li', h('div.cap', span(r)), ask(t('Quitar', 'Remove'), t('¿Quitarlo?', 'Remove it?'), t('Sí', 'Yes'), async () => { await db.saveAgenda({ off: off.filter(x => x !== r) }); again(); })))) : h('p.empty', t('Sin días libres apuntados.', 'No days off yet.')),
       hits.length > 0 && h('p.said', hits.length === 1 ? t('Tienes una cita en esos días y sigue en pie. Muévela en tu Google Calendar o cancélala en Citas.', 'You have one appointment on those days and it still stands. Move it in your Google Calendar or cancel it under Appointments.')

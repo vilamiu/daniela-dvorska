@@ -9,3 +9,9 @@
 7. **Hours.** Set the hours, add holidays under Días libres, tick "Dejar que los pacientes reserven solos" and save.
 
 Good to know: only events marked "Busy" block an hour. All-day events are often "Free" in Google Calendar.
+
+## After changing Code.gs
+Paste it over the old one, save, run `setup` again (it may ask for a new permission), then Deploy > Manage deployments > pencil > Version: New version > Deploy. The link stays the same. A "New deployment" would give a different link.
+
+## Her other calendar
+In Google Calendar with the other account: Settings > that calendar > Share with specific people > the @breathetomove.com address, "See only free/busy". Then write its address on the site under Horario > Google Calendar.

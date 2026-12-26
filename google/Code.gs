@@ -9,7 +9,6 @@ const PROJECT = 'daniela-dvorska';                              // Firebase proj
 const KEY = 'AIzaSyA6hJFyi99lWnyRlu2uRCsQSdvp8OkkeY0';          // Firebase web key: public by design, the same one the site uses
 const SALT = 'dd-v1', CLINIC = '1af85a9724b6cca4786e12cc783fc1635f79bf84e24a737efab023f999fce142'; // recognises Daniela's sign-in
 const ZONE = 'Atlantic/Canary';
-const OTHER_CALENDARS = [];                                     // more calendars that also make her busy, e.g. ['someone@gmail.com']. They must be shared with this account.
 const MAX_OPEN = 3;                                             // appointments one patient can have booked at a time
 const STEP = 30, MIN = 60000, DAY = 86400000;
 
@@ -20,7 +19,9 @@ function setup() {
   ScriptApp.getProjectTriggers().forEach(t => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger('sync').forUserCalendar(Session.getEffectiveUser().getEmail()).onEventUpdated().create();
   ScriptApp.newTrigger('sync').timeBased().everyHours(1).create();
-  console.log('Ready. Next: Deploy > New deployment > Web app.');
+  ScriptApp.newTrigger('remind').timeBased().everyMinutes(15).create();
+  MailApp.getRemainingDailyQuota();                             // asks for permission to send email now, not at the first booking
+  console.log('Ready. Next: publish it. First time: Deploy > New deployment > Web app. After a change: Deploy > Manage deployments > pencil > New version.');
 }
 
 // ---------- What the website can ask
@@ -33,7 +34,7 @@ function doPost(e) {
 }
 function answer_(q) {
   if (q.action === 'hello') return { uid: robot_().uid };
-  const who = person_(q.token), act = { slots: slots_, book: book_, move: move_, cancel: cancel_, give: give_, check: check_ }[q.action];
+  const who = person_(q.token, q.lang), act = { slots: slots_, book: book_, move: move_, cancel: cancel_, give: give_, check: check_, also: also_ }[q.action];
   if (!act) throw fail_('agenda/unknown');
   if (q.action === 'slots' || q.action === 'check') return act(q, who);
   const lock = LockService.getScriptLock();                     // one booking at a time, so nobody gets the same hour twice
@@ -46,7 +47,21 @@ const fail_ = (code) => Object.assign(new Error(code), { code });
 function check_(q, who) {
   if (!who.clinic) throw fail_('agenda/denied');
   settings_(); busy_(Date.now(), Date.now() + DAY);
-  return { calendar: Calendar.Calendars.get('primary').id };
+  return { calendar: Calendar.Calendars.get('primary').id, notify: who.email, also: others_() };
+}
+// One more calendar of hers whose busy hours are not offered, such as her private one. It has to be shared with this account.
+function also_(q, who) {
+  if (!who.clinic) throw fail_('agenda/denied');
+  const id = String(q.calendar || '').trim().toLowerCase();
+  if (id) shared_(id, Date.now(), Date.now() + DAY);
+  PropertiesService.getScriptProperties().setProperty('also', id);
+  return {};
+}
+const others_ = () => PropertiesService.getScriptProperties().getProperty('also') || '';
+function shared_(id, from, to) {
+  const c = Calendar.Freebusy.query({ timeMin: iso_(from), timeMax: iso_(to), items: [{ id }] }).calendars[id];
+  if (!c || (c.errors && c.errors.length)) throw fail_('agenda/shared');
+  return (c.busy || []).map(b => ({ start: Date.parse(b.start), end: Date.parse(b.end) }));
 }
 function slots_(q, who) {
   const s = settings_(), minutes = length_(s, q.type); offered_(s, q.place);
@@ -59,20 +74,22 @@ function book_(q, who) {
   const open = future_().filter(a => a.uid === who.uid && a.status === 'confirmed');
   if (open.length >= MAX_OPEN) throw fail_('agenda/many');
   if (free_(s, minutes).indexOf(q.start) < 0) throw fail_('agenda/taken');
-  return create_(s, { uid: who.uid, name: p.name, type: q.type, place: q.place, start: q.start, end: q.start + minutes * MIN }, who.email, q.lang);
+  return create_(s, { uid: who.uid, name: p.name, type: q.type, place: q.place, start: q.start, end: q.start + minutes * MIN }, who.email, q.lang, !who.clinic);
 }
 function move_(q, who) {
   const s = settings_(), a = own_(q.id, who), minutes = Math.round((a.end - a.start) / MIN);
   if (free_(s, minutes, q.id).indexOf(q.start) < 0) throw fail_('agenda/taken');
   const end = q.start + minutes * MIN;
   Calendar.Events.patch({ start: at_(q.start), end: at_(end) }, 'primary', q.id, { sendUpdates: 'all' });
-  fs_('PATCH', 'appointments/' + q.id, { at: wall_(q.start), start: q.start, end });
+  fs_('PATCH', 'appointments/' + q.id, { at: wall_(q.start), start: q.start, end, told: told_(q.start) });
+  if (!who.clinic) tell_('moved', Object.assign({}, a, { start: q.start, was: a.start }));
   return {};
 }
 function cancel_(q, who) {
-  own_(q.id, who);
+  const a = own_(q.id, who);
   fs_('PATCH', 'appointments/' + q.id, { status: 'cancelled' });
   drop_(q.id);
+  if (!who.clinic) tell_('cancelled', a);
   return {};
 }
 // Daniela books for a patient, or answers a request: any hour she likes, as long as nothing else is there.
@@ -114,13 +131,8 @@ function busy_(from, to, except) {
     if ((ev.attendees || []).some(a => a.self && a.responseStatus === 'declined')) return;
     out.push({ start: stamp_(ev.start), end: stamp_(ev.end) });
   });
-  if (OTHER_CALENDARS.length) {
-    const r = Calendar.Freebusy.query({ timeMin: iso_(from), timeMax: iso_(to), items: OTHER_CALENDARS.map(id => ({ id })) });
-    for (const id of OTHER_CALENDARS) {
-      if (r.calendars[id].errors) throw new Error('Cannot read calendar ' + id);
-      for (const b of r.calendars[id].busy) out.push({ start: Date.parse(b.start), end: Date.parse(b.end) });
-    }
-  }
+  const more = others_();                                       // Google answers for at most about three months at a time
+  if (more) for (let a = from; a < to; a += 60 * DAY) out.push(...shared_(more, a, Math.min(to, a + 60 * DAY)));
   return out;
 }
 function each_(args, fn) {
@@ -129,9 +141,9 @@ function each_(args, fn) {
 }
 
 // ---------- Appointments: one Calendar event and one website record with the same id
-function create_(s, a, email, lang) {
+function create_(s, a, email, lang, tell) {
   const id = 'btm' + Utilities.getUuid().replace(/-/g, ''), path = 'appointments/' + id, es = lang !== 'en', online = a.place === 'online';
-  fs_('PATCH', path, { uid: a.uid, name: a.name, type: a.type, place: a.place, status: 'confirmed', at: wall_(a.start), start: a.start, end: a.end, meet: '', address: online ? '' : s.address }, true);
+  fs_('PATCH', path, { uid: a.uid, name: a.name, type: a.type, place: a.place, status: 'confirmed', at: wall_(a.start), start: a.start, end: a.end, meet: '', address: online ? '' : s.address, lang: es ? 'es' : 'en', told: told_(a.start) }, true);
   let ev;
   try {
     ev = Calendar.Events.insert(tidy_({
@@ -140,6 +152,7 @@ function create_(s, a, email, lang) {
       location: online ? undefined : s.address || undefined,
       start: at_(a.start), end: at_(a.end), attendees: [{ email, displayName: a.name }],
       guestsCanInviteOthers: false, guestsCanModify: false,
+      reminders: { useDefault: false, overrides: [{ method: 'popup', minutes: 60 }, { method: 'popup', minutes: 10 }] },   // Daniela's own alerts
       conferenceData: online ? { createRequest: { requestId: id, conferenceSolutionKey: { type: 'hangoutsMeet' } } } : undefined,
     }), 'primary', { conferenceDataVersion: 1, sendUpdates: 'all' });
   } catch (x) { fs_('DELETE', path); throw x; }
@@ -149,6 +162,7 @@ function create_(s, a, email, lang) {
     if (online && !meet) { Utilities.sleep(1500); meet = Calendar.Events.get('primary', id).hangoutLink || ''; }
     if (meet) fs_('PATCH', path, { meet });
   } catch (x) { console.error(x); }
+  if (tell) tell_('new', Object.assign({ meet }, a, { meet }));
   return { id };
 }
 const tidy_ = (o) => JSON.parse(JSON.stringify(o));             // leaves out what is undefined
@@ -180,16 +194,66 @@ function sync() {
 }
 function follow_(id, a, ev) {
   const start = stamp_(ev.start), end = stamp_(ev.end), meet = a.place === 'online' ? ev.hangoutLink || '' : '';
-  if (start !== a.start || end !== a.end || meet !== a.meet) fs_('PATCH', 'appointments/' + id, { at: wall_(start), start, end, meet });
+  if (start !== a.start || end !== a.end || meet !== a.meet) fs_('PATCH', 'appointments/' + id, Object.assign({ at: wall_(start), start, end, meet }, start !== a.start ? { told: told_(start) } : {}));
 }
 
+// ---------- Emails. Nothing about health in them, only when and where.
+const DAYS = { es: ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'], en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] };
+const MONTHS = { es: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'], en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] };
+function say_(ms, lang) {
+  const w = wall_(ms), d = new Date(w.slice(0, 10) + 'T00:00:00Z'), day = DAYS[lang][d.getUTCDay()], n = d.getUTCDate(), month = MONTHS[lang][d.getUTCMonth()], time = w.slice(11);
+  return lang === 'es' ? `${day}, ${n} de ${month}, a las ${time}` : `${day} ${n} ${month} at ${time}`;
+}
+function mail_(to, subject, lines) { MailApp.sendEmail({ to, subject, body: lines.filter(Boolean).join('\n\n'), name: 'Breathe to Move' }); }
+
+// Daniela hears about what patients do. A failed email never undoes a booking.
+function tell_(what, a) {
+  try {
+    const props = PropertiesService.getScriptProperties(), lang = props.getProperty('lang') === 'en' ? 'en' : 'es', es = lang === 'es';
+    const title = { new: es ? 'Nueva cita' : 'New booking', moved: es ? 'Cita cambiada' : 'Booking moved', cancelled: es ? 'Cita cancelada' : 'Booking cancelled' }[what];
+    const kind = a.type === 'first' ? (es ? 'Primera visita' : 'First visit') : (es ? 'Visita de seguimiento' : 'Follow-up visit'), place = a.place === 'online' ? (es ? 'videoconsulta' : 'video call') : (es ? 'en la consulta' : 'at the clinic');
+    mail_(props.getProperty('notify') || Session.getEffectiveUser().getEmail(), `${title}: ${a.name}, ${say_(a.start, lang)}`, [
+      `${a.name}\n${say_(a.start, lang)}\n${kind}, ${place}`,
+      a.was && (es ? 'Antes era el ' : 'It was on ') + say_(a.was, lang) + '.',
+      what !== 'cancelled' && a.meet && (es ? 'Videollamada: ' : 'Video call: ') + a.meet,
+      (es ? 'Tus citas: ' : 'Your appointments: ') + SITE + '#mi-espacio']);
+  } catch (x) { console.error(x); }
+}
+// told: 0 nothing yet, 1 the day-before email is done or not needed, 2 the hour-before one too.
+const told_ = (start) => start - Date.now() <= 65 * MIN ? 2 : start - Date.now() <= DAY ? 1 : 0;
+// Runs every 15 minutes: one email the day before and one about an hour before.
+function remind() {
+  const lock = LockService.getScriptLock(); if (!lock.tryLock(30000)) return;
+  try {
+    future_().forEach(a => {
+      const due = a.status === 'confirmed' && a.place ? told_(a.start) : 0, before = a.told || 0;
+      if (due <= before) return;
+      const path = 'appointments/' + a.id;
+      fs_('PATCH', path, { told: due });                         // noted first, so nobody gets the same reminder twice
+      try {
+        const p = fs_('GET', 'patients/' + a.uid); if (!p) return;
+        const es = a.lang !== 'en', when = say_(a.start, es ? 'es' : 'en'), soon = due === 2;
+        mail_(p.email, es ? `Recordatorio: tu cita ${soon ? 'es dentro de una hora' : 'del ' + when}` : `Reminder: your appointment ${soon ? 'is in an hour' : 'on ' + when}`, [
+          es ? `Hola, ${p.name}:` : `Hello ${p.name},`,
+          es ? `Tienes cita con Daniela Dvorska el ${when} (hora de Canarias).` : `You have an appointment with Daniela Dvorska on ${when} (Canary Islands time).`,
+          a.place === 'online' ? a.meet && (es ? 'Entra en la videollamada aquí: ' : 'Join the video call here: ') + a.meet : a.address && (es ? 'Es en la consulta: ' : 'It is at the clinic: ') + a.address,
+          (es ? 'Para cambiar la hora o cancelar, entra en tu espacio: ' : 'To change the time or cancel, open your space: ') + SITE + '#mi-espacio',
+          'Breathe to Move']);
+      } catch (x) { console.error(x); fs_('PATCH', path, { told: before }); }     // tried again in 15 minutes
+    });
+  } finally { lock.releaseLock(); }
+}
+
+
 // ---------- Who is asking
-function person_(token) {
+function person_(token, lang) {
   const r = post_('accounts:lookup', { idToken: String(token || '') }), u = r.users && r.users[0];
   if (!u || !u.emailVerified || u.disabled) throw fail_('agenda/signin');
   const email = u.email.toLowerCase();
   const hash = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, SALT + ':' + email, Utilities.Charset.UTF_8).map(b => two_((b & 255).toString(16))).join('');
-  return { uid: u.localId, email, clinic: hash === CLINIC };
+  const clinic = hash === CLINIC, props = PropertiesService.getScriptProperties();
+  if (clinic && (props.getProperty('notify') !== email || props.getProperty('lang') !== lang)) props.setProperties({ notify: email, lang: lang === 'en' ? 'en' : 'es' });   // where and how to write to Daniela
+  return { uid: u.localId, email, clinic };
 }
 function own_(id, who) {
   if (!/^btm[0-9a-f]{32}$/.test(id)) throw fail_('agenda/gone');
