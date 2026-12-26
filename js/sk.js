@@ -25,7 +25,7 @@ export const SK = {
   'Belly': 'Brucho',
   'Resting level': 'Pokojová úroveň',
   'Calm breathing': 'Pokojné dýchanie',
-  'The diaphragm drops, the lower ribs open, and the air leaves by itself, without pushing. A calm adult takes about 10 to 14 breaths a minute; here, 14.': 'Pri nádychu bránica klesne a dolné rebrá sa rozšíria do strán. Výdych je pasívny: bránica sa uvoľní, rebrá sa vrátia späť a vzduch vyjde von bez námahy. Pri pokojnom dýchaní sa dospelý nadýchne asi 10- až 14-krát za minútu, tu 14-krát.',
+  'The diaphragm drops, the lower ribs open, and the air leaves by itself, without pushing. A calm adult takes about 10 to 14 breaths a minute.': 'Pri nádychu bránica klesne a dolné rebrá sa rozšíria do strán. Výdych je pasívny: bránica sa uvoľní, rebrá sa vrátia späť a vzduch vyjde von bez námahy. Pri pokojnom dýchaní sa dospelý nadýchne asi 10- až 14-krát za minútu.',
   'In daily life': 'V bežnom živote',
   'The “butterfly” movement': 'Pohyb „motýlích krídel“',
   'Turn the ribcage to see it from the back. As you breathe in, the lower ribs move out to the sides and slightly back, like wings opening. As you breathe out, they return.': 'Otočte si hrudný kôš a pozrite sa naň zozadu. Pri nádychu sa dolné rebrá pohnú do strán a mierne dozadu, ako keď motýľ roztvorí krídla. Pri výdychu sa vrátia späť.',
