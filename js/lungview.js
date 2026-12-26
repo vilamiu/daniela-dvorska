@@ -13,9 +13,9 @@ export function startLungs() {
   const big = $('lungs'), good = $('mythGood'), belly = $('mythBelly'), seen = new Set(), bars = {};
   let clock = 0, last = 0, w = still.matches ? 1 : 0;
   const paint = () => {
-    if (seen.has(big)) drawLungs(big, { ...LOOK, v: still.matches ? 0.3 : w * 0.8, pattern: GOOD, belly: still.matches ? 0 : w * 0.08, yaw: turn.yaw, pitch: turn.pitch });
-    if (seen.has(good)) drawLungs(good, { ...LOOK, v: w, pattern: GOOD, belly: 0.12 * w, yaw: YAW, dots: true });
-    if (seen.has(belly)) drawLungs(belly, { ...LOOK, v: w, pattern: STILL, belly: 0.42 * w, yaw: YAW, dots: true });
+    if (seen.has(big)) drawLungs(big, { ...LOOK, v: still.matches ? 0.3 : w * 0.8, pattern: GOOD, belly: still.matches ? 0 : w * 0.08, yaw: turn.yaw, pitch: turn.pitch, edge: true });
+    if (seen.has(good)) drawLungs(good, { ...LOOK, v: w, pattern: GOOD, belly: 0.12 * w, yaw: YAW, dots: true, edge: true });
+    if (seen.has(belly)) drawLungs(belly, { ...LOOK, v: w, pattern: STILL, belly: 0.42 * w, yaw: YAW, dots: true, edge: true });
     if (seen.has(good) || seen.has(belly)) for (const [kind, share] of [['good', [0.4, 1, 1]], ['belly', [1, 0.05, 0.02]]]) bars[kind].forEach((el, i) => el.style.setProperty('--v', (share[i] * w).toFixed(3)));
   };
   const label = () => {

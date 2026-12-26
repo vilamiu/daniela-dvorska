@@ -27,10 +27,18 @@ function mesh([v, f], mirror, round) {
 }
 const LOBES = ['ru', 'rm', 'rl', 'lu', 'll'].map((k) => mesh(data[k], false, k[0] === 'r' ? -1 : 1)), AIRWAY = mesh(data.airway), HEART = mesh(data.heart), LIVER = mesh(data.liver), STOMACH = mesh(data.stomach), COLLAR = [mesh(data.clav), mesh(data.clav, true)];
 const BODY = (() => { const { y0, dy, n, a, z, r } = data.body, R = new Int16Array(bytes(r)); return Array.from({ length: n }, (_, i) => ({ y: y0 + i * dy, z: z[i], r: Array.from({ length: a }, (_, j) => R[i * a + j] / 2000) })); })();
+// The dome and the back of the diaphragm travel clearly further than its front (Yang et al., J Clin Med 2022;11:7276, on MRI)
+const BACKWARD = (z) => lerp(1.32, 0.7, ease(-0.3, 0.55, z));
+// The lower edge of each lung at rest, as a line around it: the lowest corner of the lower lobes in every direction
+const EDGE = [[LOBES[2], -1], [LOBES[4], 1]].map(([m, side]) => {
+  const best = new Map();
+  for (let i = 0; i < m.V.length; i += 3) { const [x, y, z] = m.V.subarray(i, i + 3), a = Math.atan2(z, (x - side * 0.42) * side), k = Math.round(a / 0.2); if (y > 1.35 && (!best.has(k) || y > best.get(k)[1])) best.set(k, [x, y, z]); }
+  return [...best].filter(([k]) => Math.abs(k) < 11).sort((a, b) => a[0] - b[0]).map((e) => e[1]);
+});
 const REACH = RIBS.map((r) => r.c.reduce((q, p) => (Math.abs(p[0]) > Math.abs(q[0]) ? p : q)));
 
 // v: how far into the breath, pat: as in ribs.js, belly: how far it comes forward
-export function drawLungs(canvas, { v = 0, pattern, belly = 0, yaw = 0, pitch = 0.05, lung = '#d98ba3', under = '#cfd3e2', dia = '#0079b3', ground = '#ffffff', skin = '#eaf0f9', dots = false }) {
+export function drawLungs(canvas, { v = 0, pattern, belly = 0, yaw = 0, pitch = 0.05, lung = '#d98ba3', under = '#cfd3e2', dia = '#0079b3', ground = '#ffffff', skin = '#eaf0f9', dots = false, edge = false }) {
   const { w, h, d } = fit(canvas);
   if (!w || !h) return;
   const c = canvas.getContext('2d'); c.clearRect(0, 0, w, h); c.lineCap = c.lineJoin = 'round';
@@ -43,7 +51,7 @@ export function drawLungs(canvas, { v = 0, pattern, belly = 0, yaw = 0, pitch = 
   const widen = (y) => { if (y <= at[0]) return lerp(1, wide[0], clamp(y / at[0])); for (let i = 1; i < 10; i++) if (y < at[i]) return lerp(wide[i - 1], wide[i], (y - at[i - 1]) / (at[i] - at[i - 1])); return lerp(wide[9], 1, ease(at[9], 2.75, y)); };
   const front = (y) => P.bone(clamp(y, 0.1, 1.5));
   const drop = 0.25 * pattern.dia * v;
-  const moveLung = (x, y, z) => { const m = front(y), f = ease(-0.4, 0.6, z), low = ease(0.3, 1.9, y); return [x * widen(y) * 0.995, y + drop * low + m[1] * f * 0.7 * (1 - low), z + m[2] * f * 0.92]; };
+  const moveLung = (x, y, z) => { const m = front(y), f = ease(-0.4, 0.6, z), low = ease(0.3, 1.9, y); return [x * widen(y) * 0.995, y + drop * low * BACKWARD(z) + m[1] * f * 0.7 * (1 - low), z + m[2] * f * 0.92 - (widen(y) - 1) * 0.06 * (1 - f)]; };
   const moveOrgan = (x, y, z) => { const top = 1 - ease(1.4, 2.5, y); return [x * 0.9 * lerp(1, widen(y), 0.8), y + 0.06 + drop * lerp(0.45, 1, top), z * 0.84 + belly * 0.25 * ease(-0.2, 0.6, z)]; };
   const stay = (x, y, z) => [x, y, z];
 
@@ -97,7 +105,7 @@ export function drawLungs(canvas, { v = 0, pattern, belly = 0, yaw = 0, pitch = 
     for (let j = 0; j < n; j++) { const p = C[j], u = W[j]; A.push(see(sign * (p[0] + u[0]), p[1] + u[1], p[2] + u[2])); B.push(see(sign * (p[0] - u[0]), p[1] - u[1], p[2] - u[2])); }
     for (let j = 0; j < n - 1; j += 2) {
       const k = Math.min(n - 1, j + 2); let z = 0; for (let q = j; q <= k; q++) z += A[q][2] + B[q][2]; z /= 2 * (k - j + 1);
-      items.push([z + 0.03 * Math.sign(z), () => {
+      items.push([z + (z < 0 ? -0.03 : 0.075), () => {
         const near = ease(-0.15, 0.2, z); c.beginPath(); for (let q = j; q <= k; q++) c.lineTo(A[q][0], A[q][1]); for (let q = k; q >= j; q--) c.lineTo(B[q][0], B[q][1]); c.closePath();
         c.fillStyle = soft ? '#dcebf7' : '#ffffff'; c.globalAlpha = lerp(0.95, 0.3, near); c.fill();
         c.strokeStyle = INK; c.globalAlpha = lerp(0.4, 0.75, near); c.lineWidth = lerp(0.8, 1.1, near) * d; c.beginPath();
@@ -110,7 +118,7 @@ export function drawLungs(canvas, { v = 0, pattern, belly = 0, yaw = 0, pitch = 
     items.push([z + 0.04 * cw, () => { c.beginPath(); for (const p of F) c.lineTo(p[0], p[1]); c.closePath(); c.fillStyle = '#ffffff'; c.globalAlpha = lerp(0.9, 0.45, ease(-0.1, 0.3, z)); c.fill(); c.strokeStyle = INK; c.globalAlpha = 0.75; c.lineWidth = 1.1 * d; c.stroke(); }]); }
 
   // Diaphragm
-  const D = hex(dia), dome = P.dome.map((r) => r.map((p) => see(...p))), K = dome[0].length;
+  const D = hex(dia), flat = pose(0, pattern).dome, dome = P.dome.map((r, i) => r.map(([x, y, z], j) => see(x, lerp(flat[i][j][1], y, BACKWARD(flat[i][j][2])), z))), K = dome[0].length;
   for (let i = 0; i < dome.length - 1; i++) for (let j = 0; j < K; j++) {
     const a = dome[i][j], b = dome[i][(j + 1) % K], e = dome[i + 1][(j + 1) % K], g = dome[i + 1][j], z = (a[2] + b[2] + e[2] + g[2]) / 4;
     items.push([z * 0.9, () => {
@@ -119,6 +127,12 @@ export function drawLungs(canvas, { v = 0, pattern, belly = 0, yaw = 0, pitch = 
       c.strokeStyle = dia; c.globalAlpha = 0.6; c.lineWidth = 0.8 * d; c.beginPath(); if (i >= 2) { c.moveTo(a[0], a[1]); c.lineTo(g[0], g[1]); } if (i === dome.length - 2) { c.moveTo(g[0], g[1]); c.lineTo(e[0], e[1]); } c.stroke();
     }]);
   }
+  // Where the lower edge of the lungs was before the breath
+  if (edge && v > 0.02) items.push([9, () => {
+    c.strokeStyle = '#8d2f50'; c.lineWidth = 2 * d; c.setLineDash([1.5 * d, 5 * d]); c.globalAlpha = ease(0.02, 0.25, v);
+    for (const line of EDGE) { let on = false; c.beginPath(); for (const [x, y, z] of line) { const q = see(x, y, z), side = Math.sign(line[0][0]) || 1, faces = (x - side * 0.42) * -sy + z * cw > 0.02; if (faces) on ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]); on = faces; } c.stroke(); }
+    c.setLineDash([]);
+  }]);
   items.sort((a, b) => a[0] - b[0]); for (const it of items) it[1]();
   c.globalAlpha = 1;
 }
