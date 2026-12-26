@@ -56,6 +56,16 @@ button{cursor:pointer}
 .views button[aria-pressed=true]{font-weight:640;border-color:var(--deep)}
 #patrones .views button[aria-pressed=true]{border-color:var(--lilac)}
 
+/* Details behind a "More" button */
+.more{margin-top:6px;border:0;padding:0}
+.more summary{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:.2em 1.15em 0;border:2px solid currentColor;border-radius:999px;font-weight:600;line-height:1;cursor:pointer;list-style:none;color:var(--deep)}
+.more summary::-webkit-details-marker{display:none}
+.more summary::after{content:'';width:11px;height:11px;margin-top:-.15em;background:linear-gradient(currentColor,currentColor) center/100% 2px no-repeat,linear-gradient(currentColor,currentColor) center/2px 100% no-repeat}
+.more[open] summary::after{background:linear-gradient(currentColor,currentColor) center/100% 2px no-repeat}
+.more summary:hover{background:#0079b314}.more:not([open]) summary span+span,.more[open] summary span:first-child{display:none}
+.more dl,.both .more dl,.where .more dl{margin-top:18px}#patrones .more summary{color:var(--blue)}#patrones .more summary:hover{background:#ffffff14}
+.myth .more{grid-column:1/-1;margin-top:0}.myth .two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,2.4vw,36px);margin-top:14px}.myth .two p{margin:0;font-size:1rem}
+
 /* Breathing and the rest of the body */
 #cuerpo{padding-block:clamp(48px,6vw,88px) clamp(72px,9vw,120px)}
 #cuerpo .intro{margin-top:1em;font-size:1.25rem;max-width:52ch}

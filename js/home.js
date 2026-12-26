@@ -70,6 +70,9 @@ export function startHome() {
     drawPair(cmpTrace, cmpSamples, now);
   };
   for (const b of picks) b.addEventListener('click', () => setMode(b.dataset.mode));
+  // Opening the details of one pattern opens them for all, so they can be compared
+  const folds = [...document.querySelectorAll('.both .more')];
+  for (const f of folds) f.addEventListener('toggle', () => { for (const o of folds) o.open = f.open; });
   setMode('calm');
 
   // Drawing pauses off screen; slide the past forward so the line carries on without a flat stretch

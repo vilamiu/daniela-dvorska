@@ -67,6 +67,8 @@ export const SK = {
   'Thomas et al., 2005: how many people': 'Thomas a kol., 2005: koľkých ľudí sa to týka',
   'Clinical Respiratory Journal, 2008: comparison with asthma': 'Clinical Respiratory Journal, 2008: porovnanie s astmou',
   'Clifton-Smith and Rowley, 2011: calm breathing rate': 'Clifton-Smith a Rowley, 2011: frekvencia pokojného dýchania',
+  'More': 'Viac',
+  'Less': 'Menej',
   // Breathing and the rest of the body
   'Your whole body breathes with you': 'S vami dýcha celé telo',
   'Breathing isn’t only for the lungs. It is linked to how you feel, move, speak and digest.': 'Dýchanie nie je len vec pľúc. Súvisí s tým, ako sa cítite, hýbete, hovoríte aj trávite.',
