@@ -20,6 +20,8 @@ export function explain(e) {
     'agenda/error': t('La agenda ha tenido un problema. Recarga la página para ver cómo están tus citas.', 'The calendar had a problem. Reload the page to see how your appointments stand.'),
     'agenda/link': t('Ese enlace no es el de la aplicación web. Copia el que termina en /exec.', 'That isn’t the web app link. Copy the one ending in /exec.'),
     'agenda/rules': t('Firebase no ha dejado guardar. Publica primero las reglas nuevas de Firestore.', 'Firebase refused to save. Publish the new Firestore rules first.'),
+    'agenda/pay': t('El sistema de pago no ha respondido bien. Prueba otra vez en un momento.', 'The payment system had a problem. Try again in a moment.'),
+    'agenda/late': t('Falta muy poco para la cita y ya no se puede cambiar aquí. Escribe a Daniela.', 'It is too close to the appointment to change it here. Write to Daniela.'),
     'agenda/shared': t('La agenda no puede leer uno de los calendarios. Si eres Daniela, compártelo con la cuenta de @breathetomove.com y vuelve a guardarlo.', 'The program can’t read one of the calendars. If you are Daniela, share it with the @breathetomove.com account and save it again.'),
     'agenda/offline': t('La agenda no contesta. Recarga la página para ver cómo están tus citas antes de repetir.', 'The calendar isn’t answering. Reload the page to see how your appointments stand before trying again.'),
     'auth/network-request-failed': t('No hay conexión. Revisa tu internet y vuelve a probar.', 'No connection. Check your internet and try again.'),

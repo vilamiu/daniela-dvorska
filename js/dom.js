@@ -1,4 +1,5 @@
 // Tiny helpers: safe storage, element builder (text only, never HTML strings), language.
+import { SK } from './sk.js';
 export const store = {
   get(k) { try { return JSON.parse(localStorage.getItem('dd.' + k)); } catch { return null; } },
   set(k, v) { try { localStorage.setItem('dd.' + k, JSON.stringify(v)); } catch { /* private window */ } },
@@ -18,18 +19,20 @@ export function h(tag, props, ...kids) {
   for (const kid of kids.flat(Infinity)) if (kid != null && kid !== false) el.append(kid.nodeType ? kid : String(kid));
   return el;
 }
-export let lang = store.get('lang') || ((navigator.language || 'es').toLowerCase().startsWith('es') ? 'es' : 'en');
-export const t = (es, en) => (lang === 'es' ? es : en);
+const guess = () => { const l = (navigator.language || 'es').toLowerCase(); return l.startsWith('es') ? 'es' : /^(sk|cs)/.test(l) ? 'sk' : 'en'; };
+export let lang = store.get('lang') || guess();
+// Slovak is looked up by its English text in sk.js; sentences with a value inside carry theirs as the third argument.
+export const t = (es, en, sk) => (lang === 'es' ? es : lang === 'sk' ? sk ?? SK[en] ?? en : en);
 export function applyLang(next) {
   if (next) { lang = next; store.set('lang', next); }
   document.documentElement.lang = lang;
   for (const el of document.querySelectorAll('[data-en]')) {
     if (el.dataset.es == null) el.dataset.es = el.textContent;
-    el.textContent = lang === 'es' ? el.dataset.es : el.dataset.en;
+    el.textContent = t(el.dataset.es, el.dataset.en);
   }
   for (const b of document.querySelectorAll('[data-lang]')) b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
 }
-const loc = () => (lang === 'es' ? 'es-ES' : 'en-GB');
+const loc = () => ({ es: 'es-ES', en: 'en-GB', sk: 'sk-SK' })[lang];
 // Appointment times are clinic wall-clock strings ("2027-02-03T10:30"), so they never shift with the reader's time zone.
 const parts = (s) => { const [d, hm = '12:00'] = s.split('T'); const [y, m, dd] = d.split('-').map(Number), [H, M] = hm.split(':').map(Number); return new Date(y, m - 1, dd, H, M); };
 export const fmtDay = (s) => parts(s).toLocaleDateString(loc(), { weekday: 'long', day: 'numeric', month: 'long' });
@@ -42,5 +45,5 @@ export const wall = (ms, zone = ZONE) => new Date(ms).toLocaleString('sv-SE', { 
 export const away = (ms) => wall(ms) !== wall(ms, HERE);
 export function when(a) {
   if (!a.start || a.place !== 'online' || !away(a.start)) return { day: fmtDay(a.at), time: fmtTime(a.at), note: '' };
-  const w = wall(a.start, HERE); return { day: fmtDay(w), time: fmtTime(w), note: t(` en tu zona (${fmtTime(a.at)} en Canarias)`, ` your time (${fmtTime(a.at)} in the Canaries)`) };
+  const w = wall(a.start, HERE); return { day: fmtDay(w), time: fmtTime(w), note: t(` en tu zona (${fmtTime(a.at)} en Canarias)`, ` your time (${fmtTime(a.at)} in the Canaries)`, ` vášho času (${fmtTime(a.at)} na Kanárskych ostrovoch)`) };
 }

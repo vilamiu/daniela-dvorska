@@ -31,7 +31,8 @@ export function startHome() {
     if (starts.length >= 4) {
       const span = starts.slice(-4), rate = Math.round(60 / ((span[3] - span[0]) / 3)); done = true;
       result.textContent = t(`Tu ritmo ahora: ${rate} respiraciones por minuto. En reposo, lo habitual en un adulto es entre 12 y 20. Es una curiosidad, no un diagnóstico.`,
-        `Your pace right now: ${rate} breaths a minute. For an adult at rest, 12 to 20 is usual. A curiosity, not a diagnosis.`);
+        `Your pace right now: ${rate} breaths a minute. For an adult at rest, 12 to 20 is usual. A curiosity, not a diagnosis.`,
+        `Vaše tempo teraz: ${rate} dychov za minútu. U dospelého v pokoji je bežných 12 až 20. Je to len zaujímavosť, nie diagnóza.`);
     } else if (!done) result.textContent = t('Suelta para exhalar. Hazlo tres veces a tu ritmo.', 'Release to breathe out. Do it three times at your own pace.');
   };
   const release = () => { if (!holding) return; holding = false; lastTouch = performance.now() / 1000; hold.classList.remove('on'); setWord('out'); };

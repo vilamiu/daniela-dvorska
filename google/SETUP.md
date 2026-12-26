@@ -15,3 +15,10 @@ Paste it over the old one, save, run `setup` again (it may ask for a new permiss
 
 ## Her other calendar
 In Google Calendar with the other account: Settings > that calendar > Share with specific people > the @breathetomove.com address, "See only free/busy". Then write its address on the site under Horario > Google Calendar.
+
+## Payments
+1. Stripe Dashboard, in a sandbox / test mode: Developers > API keys > copy the **secret key** (`sk_test_...`).
+2. In the script: Project Settings (gear) > Script Properties > Add script property. Name `STRIPE_KEY`, value the key. Save. It never goes in the code, the site or a chat.
+3. On the site: Horario > Precios y pago: check the prices, tick "Cobrar las videoconsultas al reservar", save.
+4. Going live: activate the Stripe account, switch on Bizum under payment methods, and replace `STRIPE_KEY` with the `sk_live_...` key. Cancel or finish test bookings first: a test payment can't be refunded with the live key.
+

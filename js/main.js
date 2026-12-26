@@ -10,7 +10,7 @@ let out = false;
 
 function label() {
   out = document.body.classList.contains('in-area') && signedIn();
-  account.textContent = out ? t('Salir', 'Sign out') : signedIn() ? t('Mi espacio', 'My space') : t('Entrar', 'Sign in');
+  account.textContent = out ? t('Salir', 'Sign out', 'Odhlásiť') : signedIn() ? t('Mi espacio', 'My space') : t('Entrar', 'Sign in', 'Prihlásiť');
   account.href = out ? '#inicio' : signedIn() ? '#mi-espacio' : '#entrar';
 }
 account.addEventListener('click', (e) => { if (out) { e.preventDefault(); signOut(); } });

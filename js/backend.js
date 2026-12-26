@@ -1,7 +1,7 @@
 // Accounts and data. With a Firebase config in data/config.json, sign-in is Firebase Authentication and data lives in
 // Firestore, where firebase/firestore.rules decide who reads what. Without one, the site runs as a trial: invented
 // patients, saved only in this browser, and passwords are never stored.
-import { store, dayStr, lang } from './dom.js';
+import { store, dayStr, lang, HERE } from './dom.js';
 
 const V = '10.12.2', CDN = `https://www.gstatic.com/firebasejs/${V}/`;
 let config = null, fb = null, me = null;
@@ -104,8 +104,11 @@ export async function removeAccount(password) {
   const { A, F, auth, db } = fb, u = auth.currentUser;
   if (me.google) await A.reauthenticateWithPopup(u, new A.GoogleAuthProvider());
   else await A.reauthenticateWithCredential(u, A.EmailAuthProvider.credential(u.email, password));
-  // Free the hours in Daniela's calendar. If it doesn't answer, it clears them itself within the hour.
-  if (await agenda()) for (const a of await list('appointments', uid)) if (booked(a.id) && a.status === 'confirmed' && a.start > Date.now()) await callAgenda('cancel', { id: a.id }).catch(() => {});
+  // Free the hours in Daniela's calendar. If it doesn't answer, it clears them itself within the hour, but money has to be settled first.
+  if (await agenda()) for (const a of await list('appointments', uid)) {
+    if (a.status === 'pay') await callAgenda('release', { id: a.id });
+    else if (booked(a.id) && a.status === 'confirmed' && a.start > Date.now()) await callAgenda('cancel', { id: a.id }).catch((e) => { if (a.paid) throw e; });
+  }
   for (const kind of ['appointments', 'exercises']) for (const x of await list(kind, uid)) await F.deleteDoc(F.doc(db, kind, x.id));
   await F.deleteDoc(F.doc(db, 'patients', uid));
   await A.deleteUser(u); me = null;
@@ -137,20 +140,20 @@ export async function patient(uid) {
 }
 export const updatePatient = (uid, { name, phone }) => patch('patients', uid, { name, phone });
 export const requestAppointment = (p, { type, prefDate, prefPart }) => add('appointments', { uid: p.uid, name: p.name, type, prefDate, prefPart, status: 'requested', at: null });
-export async function giveAppointment(p, at, type, place) {
-  if (place) return callAgenda('give', { uid: p.uid, at, type, place });
+export async function giveAppointment(p, at, type, place, mail) {
+  if (place) return callAgenda('give', { uid: p.uid, at, type, place, mail });
   await add('appointments', { uid: p.uid, name: p.name, type, prefDate: at.slice(0, 10), prefPart: 'any', status: 'confirmed', at });
 }
-export async function confirmAppointment(a, at, place) {
+export async function confirmAppointment(a, at, place, mail) {
   if (!place) return patch('appointments', a.id, { status: 'confirmed', at });
-  await callAgenda('give', { uid: a.uid, at, type: a.type, place }); await fb.F.deleteDoc(fb.F.doc(fb.db, 'appointments', a.id));
+  await callAgenda('give', { uid: a.uid, at, type: a.type, place, mail }); await fb.F.deleteDoc(fb.F.doc(fb.db, 'appointments', a.id));
 }
 export const cancelAppointment = (key) => booked(key) ? callAgenda('cancel', { id: key }) : patch('appointments', key, { status: 'cancelled' });
 
 // ---- Booking. Working hours live in settings/agenda; the booking program in Daniela's Google account (google/Code.gs)
 // works out what is free, books it in her calendar and writes the appointment.
 const booked = (key) => /^btm/.test(key);
-export const AGENDA = { open: false, online: true, clinic: false, address: '', first: 60, follow: 45, gap: 15, notice: 12, horizon: 60, off: [], url: '', uid: '',
+export const AGENDA = { open: false, online: true, clinic: false, address: '', first: 60, follow: 30, priceFirst: 50, priceFollow: 30, pay: false, refund: 24, gap: 15, notice: 12, horizon: 60, off: [], url: '', uid: '',
   hours: { 1: ['09:00-14:00'], 2: ['09:00-14:00'], 3: ['09:00-14:00'], 4: ['09:00-14:00'], 5: ['09:00-14:00'], 6: [], 7: [] } };
 export async function agenda() {
   if (!fb) return null;
@@ -165,7 +168,7 @@ export async function callAgenda(action, data = {}, url) {
   url ||= (await agenda())?.url; if (!url) throw err('agenda/closed');
   let r;
   // Sent as plain text on purpose: Google's scripts can't answer the extra permission request a browser makes for JSON.
-  try { r = await (await fetch(url, { method: 'POST', body: JSON.stringify({ action, lang, token: await fb.auth.currentUser.getIdToken(), ...data }), signal: AbortSignal.timeout(60000) })).json(); }
+  try { r = await (await fetch(url, { method: 'POST', body: JSON.stringify({ action, lang, zone: HERE, token: await fb.auth.currentUser.getIdToken(), ...data }), signal: AbortSignal.timeout(60000) })).json(); }
   catch (e) { console.error(e); throw err('agenda/offline'); }
   if (!r.ok) throw err(r.code);
   return r;

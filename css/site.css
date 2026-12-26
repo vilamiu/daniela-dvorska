@@ -191,7 +191,7 @@ details{border-top:1px solid var(--rule);padding-block:12px 8px}summary{cursor:p
 .times{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}.times button{min-height:48px;padding-top:4px;font-size:1.1rem}
 .days button:hover,.times button:hover{background:var(--blue)}
 .days button[aria-pressed=true],.times button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
-.times+.hint{margin-top:10px}.sum{margin:22px 0 14px;min-height:3em}.sum b{font-size:1.25rem;font-weight:640;display:inline-block}
+.times+.hint{margin-top:10px}.sum+.hint{margin:-4px 0 14px}.picker .said{margin:0 0 16px}.sum{margin:22px 0 14px;min-height:3em}.sum b{font-size:1.25rem;font-weight:640;display:inline-block}
 .picker .msg{margin-bottom:12px}
 @media(max-width:480px){.picker .pair{grid-template-columns:minmax(0,1fr)}}
 /* Daniela's hours */
@@ -235,3 +235,7 @@ fieldset .pair{align-items:end}
 }
 @media(max-width:480px){.steps{grid-template-columns:minmax(0,1fr);row-gap:28px}.steps li{display:grid;grid-template-columns:76px 1fr}.steps li::before{grid-row:1/3;font-size:3.6rem}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+/* Three languages have to fit beside the logo on a phone */
+#account{white-space:nowrap}
+@media(max-width:480px){.top{padding-inline:14px;gap:6px}.brand img{height:42px}.top nav{gap:4px}.langs button{min-width:33px;padding-inline:3px}#account{padding-inline:.8em;font-size:.95rem}}
+@media(max-width:350px){.brand img{height:34px}.langs button{min-width:30px;padding-inline:2px}}
