@@ -11,8 +11,8 @@
 <link rel="icon" href="img/icon.png" type="image/png">
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="preload" href="fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
-<!-- version:start --><script type="importmap">{"imports": {"./js/agenda.js": "./js/agenda.js?v=20261226201429", "./js/area.js": "./js/area.js?v=20261226201429", "./js/backend.js": "./js/backend.js?v=20261226201429", "./js/bodymap.js": "./js/bodymap.js?v=20261226201429", "./js/dom.js": "./js/dom.js?v=20261226201429", "./js/home.js": "./js/home.js?v=20261226201429", "./js/lungdata.js": "./js/lungdata.js?v=20261226201429", "./js/lungs.js": "./js/lungs.js?v=20261226201429", "./js/lungview.js": "./js/lungview.js?v=20261226201429", "./js/main.js": "./js/main.js?v=20261226201429", "./js/orbit.js": "./js/orbit.js?v=20261226201429", "./js/patterns.js": "./js/patterns.js?v=20261226201429", "./js/ribdata.js": "./js/ribdata.js?v=20261226201429", "./js/ribs.js": "./js/ribs.js?v=20261226201429", "./js/sk.js": "./js/sk.js?v=20261226201429", "./js/ui.js": "./js/ui.js?v=20261226201429"}}</script><!-- version:end -->
-<link rel="stylesheet" href="css/site.css?v=20261226201429">
+<!-- version:start --><script type="importmap">{"imports": {"./js/agenda.js": "./js/agenda.js?v=20261226225441", "./js/area.js": "./js/area.js?v=20261226225441", "./js/backend.js": "./js/backend.js?v=20261226225441", "./js/bodymap.js": "./js/bodymap.js?v=20261226225441", "./js/dom.js": "./js/dom.js?v=20261226225441", "./js/home.js": "./js/home.js?v=20261226225441", "./js/lungdata.js": "./js/lungdata.js?v=20261226225441", "./js/lungs.js": "./js/lungs.js?v=20261226225441", "./js/lungview.js": "./js/lungview.js?v=20261226225441", "./js/main.js": "./js/main.js?v=20261226225441", "./js/menu.js": "./js/menu.js?v=20261226225441", "./js/orbit.js": "./js/orbit.js?v=20261226225441", "./js/patterns.js": "./js/patterns.js?v=20261226225441", "./js/ribdata.js": "./js/ribdata.js?v=20261226225441", "./js/ribs.js": "./js/ribs.js?v=20261226225441", "./js/sk.js": "./js/sk.js?v=20261226225441", "./js/ui.js": "./js/ui.js?v=20261226225441"}}</script><!-- version:end -->
+<link rel="stylesheet" href="css/site.css?v=20261226225441">
 </head>
 <body>
 <a class="skip" href="#contenido" data-en="Skip to content">Saltar al contenido</a>
@@ -20,14 +20,16 @@
 <header class="top">
   <a class="brand" href="#inicio"><img src="img/logo.png" width="760" height="271" alt="Breathe to Move"></a>
   <nav aria-label="Principal">
-    <a class="wide" href="#patrones" data-en="Breathing patterns">Patrones</a>
-    <a class="wide" href="#ayuda" data-en="When to come">Cuándo venir</a>
-    <a class="wide" href="#visita" data-en="First visit">Primera visita</a>
-    <a class="wide" href="#daniela">Daniela</a>
     <span class="langs" role="group" aria-label="Idioma / Language"><button type="button" data-lang="es" aria-label="Español">ES</button><button type="button" data-lang="en" aria-label="English">EN</button><button type="button" data-lang="sk" aria-label="Slovenčina" lang="sk">SK</button></span>
     <a class="btn small line" id="account" href="#entrar">Entrar</a>
   </nav>
 </header>
+
+<nav class="jump" id="jump" aria-label="Secciones">
+  <button type="button" id="jumpOpen" aria-expanded="false" aria-controls="jumpList"><i aria-hidden="true"></i><span data-en="Menu">Menú</span></button>
+  <ul id="jumpList"><li><a href="#inicio" data-en="Home">Inicio</a></li><li><a href="#cuerpo" data-en="Whole body">Todo el cuerpo</a></li><li><a href="#patrones" data-en="Breathing patterns">Patrones</a></li><li><a href="#pulmones" data-en="Your lungs">Tus pulmones</a></li><li><a href="#ayuda" data-en="When to come">Cuándo venir</a></li><li><a href="#visita" data-en="First visit">Primera visita</a></li><li><a href="#daniela">Daniela</a></li></ul>
+  <a class="btn small" href="#registro" data-en="Request an appointment">Pedir cita</a>
+</nav>
 
 <main id="contenido">
 <div id="home">
@@ -310,6 +312,6 @@
     <p class="credit"><span data-en="Ribcage and lungs drawn from">Caja torácica y pulmones dibujados a partir de</span> <a href="https://lifesciencedb.jp/bp3d/?lng=en">BodyParts3D</a>, © The Database Center for Life Science, <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en">CC BY-SA 2.1 JP</a></p>
   </div>
 </footer>
-<script type="module" src="js/main.js?v=20261226201429"></script>
+<script type="module" src="js/main.js?v=20261226225441"></script>
 </body>
 </html>

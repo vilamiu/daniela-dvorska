@@ -67,6 +67,10 @@ export const SK = {
   'Thomas et al., 2005: how many people': 'Thomas a kol., 2005: koľkých ľudí sa to týka',
   'Clinical Respiratory Journal, 2008: comparison with asthma': 'Clinical Respiratory Journal, 2008: porovnanie s astmou',
   'Clifton-Smith and Rowley, 2011: calm breathing rate': 'Clifton-Smith a Rowley, 2011: frekvencia pokojného dýchania',
+  'Menu': 'Menu',
+  'Home': 'Úvod',
+  'Whole body': 'Celé telo',
+  'Your lungs': 'Pľúca',
   'More': 'Viac',
   'Less': 'Menej',
   // Breathing and the rest of the body

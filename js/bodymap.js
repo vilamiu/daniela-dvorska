@@ -19,7 +19,7 @@ export function startMap() {
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), dots = [...map.querySelectorAll('.dot')], text = (k) => items.find((li) => li.dataset.at === k);
   const choose = (k) => {
     kept = k; light(k);
-    const li = text(k), r = li.getBoundingClientRect(), top = document.querySelector('header').getBoundingClientRect().bottom;
+    const li = text(k), r = li.getBoundingClientRect(), top = document.getElementById('jump').getBoundingClientRect().bottom;
     if (r.top < Math.max(0, top) || r.bottom > innerHeight - 16) li.scrollIntoView({ block: 'center', behavior: calm.matches ? 'auto' : 'smooth' });
   };
   for (const el of [...items, ...dots]) {
