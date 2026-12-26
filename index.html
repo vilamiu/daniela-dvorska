@@ -11,8 +11,8 @@
 <link rel="icon" href="img/icon.png" type="image/png">
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="preload" href="fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
-<!-- version:start --><script type="importmap">{"imports": {"./js/agenda.js": "./js/agenda.js?v=20261226185507", "./js/area.js": "./js/area.js?v=20261226185507", "./js/backend.js": "./js/backend.js?v=20261226185507", "./js/dom.js": "./js/dom.js?v=20261226185507", "./js/home.js": "./js/home.js?v=20261226185507", "./js/main.js": "./js/main.js?v=20261226185507", "./js/orbit.js": "./js/orbit.js?v=20261226185507", "./js/patterns.js": "./js/patterns.js?v=20261226185507", "./js/ribdata.js": "./js/ribdata.js?v=20261226185507", "./js/ribs.js": "./js/ribs.js?v=20261226185507", "./js/sk.js": "./js/sk.js?v=20261226185507", "./js/ui.js": "./js/ui.js?v=20261226185507"}}</script><!-- version:end -->
-<link rel="stylesheet" href="css/site.css?v=20261226185507">
+<!-- version:start --><script type="importmap">{"imports": {"./js/agenda.js": "./js/agenda.js?v=20261226190041", "./js/area.js": "./js/area.js?v=20261226190041", "./js/backend.js": "./js/backend.js?v=20261226190041", "./js/dom.js": "./js/dom.js?v=20261226190041", "./js/home.js": "./js/home.js?v=20261226190041", "./js/lungdata.js": "./js/lungdata.js?v=20261226190041", "./js/lungs.js": "./js/lungs.js?v=20261226190041", "./js/lungview.js": "./js/lungview.js?v=20261226190041", "./js/main.js": "./js/main.js?v=20261226190041", "./js/orbit.js": "./js/orbit.js?v=20261226190041", "./js/patterns.js": "./js/patterns.js?v=20261226190041", "./js/ribdata.js": "./js/ribdata.js?v=20261226190041", "./js/ribs.js": "./js/ribs.js?v=20261226190041", "./js/sk.js": "./js/sk.js?v=20261226190041", "./js/ui.js": "./js/ui.js?v=20261226190041"}}</script><!-- version:end -->
+<link rel="stylesheet" href="css/site.css?v=20261226190041">
 </head>
 <body>
 <a class="skip" href="#contenido" data-en="Skip to content">Saltar al contenido</a>
@@ -119,6 +119,45 @@
           <li><a href="https://pubmed.ncbi.nlm.nih.gov/20298312/" data-en="Clinical Respiratory Journal, 2008: comparison with asthma">Clinical Respiratory Journal, 2008: comparación con el asma</a></li>
           <li><a href="https://www.ncbi.nlm.nih.gov/books/n/statpearls/article-102971/" data-en="StatPearls: how each group of ribs moves">StatPearls: cómo se mueve cada grupo de costillas</a></li>
           <li><a href="https://www.researchgate.net/publication/265887552_Breathing_pattern_disorders_and_physiotherapy_inspiration_for_our_profession" data-en="Clifton-Smith and Rowley, 2011: calm breathing rate">Clifton-Smith y Rowley, 2011: ritmo en calma</a></li>
+      </ul></details>
+    </div>
+  </section>
+
+  <section id="pulmones">
+    <div class="wrap">
+      <h2 data-en="Where are your lungs?">¿Dónde están tus pulmones?</h2>
+      <p class="intro" data-en="Higher than many people think. They fill the chest, behind the ribs. There are no lungs in the belly.">Más arriba de lo que mucha gente cree. Llenan el pecho, detrás de las costillas. En la barriga no hay pulmones.</p>
+      <div class="where">
+        <div>
+          <canvas id="lungs" role="img" aria-label="Los pulmones dentro del pecho, sobre el diafragma, con el hígado y el estómago debajo. Se puede girar."></canvas>
+          <div class="views" id="lungViews" role="group" aria-label="Vista"><button type="button" data-view="front" aria-pressed="true" data-en="Front">De frente</button><button type="button" data-view="side" aria-pressed="false" data-en="Side">De lado</button><button type="button" data-view="back" aria-pressed="false" data-en="Back">De espaldas</button></div>
+          <p class="spots"><span class="s-lung" data-en="Lungs">Pulmones</span><span class="s-heart" data-en="Heart">Corazón</span><span class="s-dia" data-en="Diaphragm">Diafragma</span><span class="s-under" data-en="Liver and stomach">Hígado y estómago</span></p>
+        </div>
+        <dl>
+          <dt data-en="At the top">Por arriba</dt><dd data-en="They reach 2 to 4 cm above the collarbones.">Llegan de 2 a 4 cm por encima de las clavículas.</dd>
+          <dt data-en="At the bottom">Por abajo</dt><dd data-en="At the front they end near the 6th rib and at the sides near the 8th. At the back they go lower, to about the 10th vertebra of the chest.">Por delante terminan cerca de la 6.ª costilla y por los lados, cerca de la 8.ª. Por detrás bajan más, hasta la 10.ª vértebra dorsal, más o menos.</dd>
+          <dt data-en="Below them">Debajo</dt><dd data-en="The diaphragm, a thin muscle shaped like a dome. Only below it come the liver, the stomach and the intestines.">El diafragma, un músculo fino con forma de cúpula. Solo por debajo de él están el hígado, el estómago y los intestinos.</dd>
+        </dl>
+      </div>
+      <div class="myth">
+        <div>
+          <h3 data-en="If your belly moves, are you breathing well?">Si se te mueve la barriga, ¿respiras bien?</h3>
+          <p data-en="Not always. Air never reaches the belly. When the diaphragm drops, it presses on the organs below and the belly comes forward.">No siempre. El aire nunca llega a la barriga. Cuando el diafragma baja, empuja los órganos que tiene debajo y la barriga sale hacia delante.</p>
+          <p data-en="But you can also push your belly out without breathing in. Try it: hold your breath for a moment and push it out.">Pero también puedes sacar la barriga sin coger aire. Pruébalo: aguanta la respiración un momento y sácala.</p>
+        </div>
+        <div class="pair">
+          <figure><canvas id="mythGood" role="img" aria-label="Respiración con el diafragma: las costillas inferiores se abren, la barriga sale un poco y los pulmones se llenan."></canvas>
+            <figcaption><b data-en="Breathing with the diaphragm">Respirar con el diafragma</b><span class="bars" data-kind="good"></span><span data-en="The lower ribs open to the front, the sides and the back, and the belly comes forward a little. The lungs fill with air.">Las costillas inferiores se abren hacia delante, los lados y atrás, y la barriga sale un poco. Los pulmones se llenan de aire.</span></figcaption></figure>
+          <figure><canvas id="mythBelly" role="img" aria-label="Solo sacar la barriga: la barriga sale mucho, pero las costillas apenas se mueven y no entra aire."></canvas>
+            <figcaption><b data-en="Only pushing the belly out">Solo sacar la barriga</b><span class="bars" data-kind="belly"></span><span data-en="The belly comes out more, but the ribs hardly move and no air enters the lungs.">La barriga sale más, pero las costillas apenas se mueven y no entra aire en los pulmones.</span></figcaption></figure>
+          <p class="dots" data-en="The dotted line shows where the belly was before.">La línea de puntos muestra dónde estaba la barriga antes.</p>
+        </div>
+      </div>
+      <p class="tryit"><b data-en="Check it on yourself.">Compruébalo en ti.</b> <span data-en="Put your hands on the sides of your lower ribs. As you breathe in, they should open gently outwards. Belly movement is a useful sign, but it isn’t enough on its own.">Pon las manos a los lados de las costillas inferiores. Al inhalar, deberían abrirse suavemente hacia fuera. Que la barriga se mueva es una señal útil, pero por sí sola no basta.</span></p>
+      <details class="sources"><summary data-en="Where this comes from">De dónde sale esta información</summary><ul>
+          <li><a href="https://www.lumen.luc.edu/lumen/meded/IPM/Ipm2/Sem3/Thorax_Exam_details.pdf" data-en="Loyola University Chicago: where the lungs begin and end">Loyola University Chicago: dónde empiezan y acaban los pulmones</a></li>
+          <li><a href="https://www.ncbi.nlm.nih.gov/books/NBK470197/" data-en="StatPearls: anatomy of the lungs">StatPearls: anatomía de los pulmones</a></li>
+          <li><a href="https://www.frontiersin.org/journals/neuroscience/articles/10.3389/fnins.2026.1952707/full" data-en="Buckalew, 2026: the diaphragm, the belly and the ribs">Buckalew, 2026: el diafragma, la barriga y las costillas</a></li>
       </ul></details>
     </div>
   </section>
@@ -238,9 +277,9 @@
     <p data-en="Daniela Dvorska, physiotherapy and breathing. Tenerife, opening in 2027.">Daniela Dvorska, fisioterapia y respiración. Tenerife, apertura en 2027.</p>
     <p><a href="#privacidad" data-en="Privacy">Privacidad</a></p>
     <p class="social"><a href="https://www.instagram.com/breathe_to_move/">Instagram</a> <a href="https://www.youtube.com/channel/UCpgb3W4jvAzo74tyCXmTw9w">YouTube</a> <a href="https://www.facebook.com/vedomypohyb">Facebook</a> <a href="https://www.linkedin.com/in/daniela-dvorsk%C3%A1-2aa423a1/">LinkedIn</a></p>
-    <p class="credit"><span data-en="Ribcage drawn from">Caja torácica dibujada a partir de</span> <a href="https://lifesciencedb.jp/bp3d/?lng=en">BodyParts3D</a>, © The Database Center for Life Science, <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en">CC BY-SA 2.1 JP</a></p>
+    <p class="credit"><span data-en="Ribcage and lungs drawn from">Caja torácica y pulmones dibujados a partir de</span> <a href="https://lifesciencedb.jp/bp3d/?lng=en">BodyParts3D</a>, © The Database Center for Life Science, <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en">CC BY-SA 2.1 JP</a></p>
   </div>
 </footer>
-<script type="module" src="js/main.js?v=20261226185507"></script>
+<script type="module" src="js/main.js?v=20261226190041"></script>
 </body>
 </html>

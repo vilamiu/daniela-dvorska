@@ -102,5 +102,9 @@ export function startHome() {
   }
   requestAnimationFrame(frame);
   addEventListener('resize', () => { paintHero(last); paintCmp(last); });
-  return { relabel() { const s = state; state = '-'; setWord(s === '-' ? '' : s); if (!done) result.textContent = t('Arrastra la caja torácica para girarla.', 'Drag the ribcage to turn it.'); } };
+  // The lungs further down are a bigger download, so they wait until the reader is getting close
+  let lungs = null;
+  const soon = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { soon.disconnect(); import('./lungview.js').then((m) => { lungs = m.startLungs(); }).catch((e) => console.error(e)); } }, { rootMargin: '1200px 0px' });
+  soon.observe($('pulmones'));
+  return { relabel() { lungs?.relabel(); const s = state; state = '-'; setWord(s === '-' ? '' : s); if (!done) result.textContent = t('Arrastra la caja torácica para girarla.', 'Drag the ribcage to turn it.'); } };
 }

@@ -22,13 +22,13 @@ const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const unit = (a) => { const n = Math.hypot(...a) || 1; return [a[0] / n, a[1] / n, a[2] / n]; };
-const triples = (flat) => { const out = []; for (let i = 0; i < flat.length; i += 3) out.push([flat[i], flat[i + 1], flat[i + 2]]); return out; };
+export const triples = (flat) => { const out = []; for (let i = 0; i < flat.length; i += 3) out.push([flat[i], flat[i + 1], flat[i + 2]]); return out; };
 const bar = (flat) => { const c = [], u = []; triples(flat).forEach((p, i) => (i % 2 ? u : c).push(p)); return { c, u }; };
 function turn(p, k, ang) {                                // rotate a vector about the axis k
   const [x, y, z] = p, c = Math.cos(ang), s = Math.sin(ang), d = (k[0] * x + k[1] * y + k[2] * z) * (1 - c);
   return [x * c + (k[1] * z - k[2] * y) * s + k[0] * d, y * c + (k[2] * x - k[0] * z) * s + k[1] * d, z * c + (k[0] * y - k[1] * x) * s + k[2] * d];
 }
-const RIBS = data.ribs.map((flat, i) => {
+export const RIBS = data.ribs.map((flat, i) => {
   const { c, u } = bar(flat), o = c[0], tip = c[c.length - 1], floating = i > 9;
   // Axis: from the head of the rib to where it rests on the side of the vertebra. The floating ribs hang from one joint only.
   const rest = floating ? 0 : c.findIndex(p => Math.hypot(...sub(p, o)) > 0.2);
@@ -48,7 +48,7 @@ export function fit(canvas) {
 }
 
 // Where everything is at this moment of the breath (one side; the other is its mirror image)
-function pose(v, pat) {
+export function pose(v, pat) {
   const ribs = RIBS.map((r, i) => {
     const t = i / 11, ang = TURN * v * lerp(pat.up, pat.low, smooth(0.1, 0.75, t)) * r.amount, lift = pat.lift * v * (1 - t), n = r.c.length - 1;
     const c = r.c.map((p, j) => { const q = add(r.o, turn(sub(p, r.o), r.k, ang)); q[1] -= lift * j / n; return q; });
