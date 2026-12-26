@@ -78,10 +78,11 @@ button{cursor:pointer}
 .f-body{fill:var(--mist);stroke:var(--ink);stroke-width:1.6}.f-air{fill:#fff;stroke:var(--ink);stroke-width:1}.f-under{fill:#dfe3ee;stroke:#12375a55}.f-lungs path{fill:#e3a5b7;stroke:var(--ink);stroke-width:1.2}.f-dome{fill:#5fb0d8;stroke:#0079b3;stroke-width:1.2}
 .f-lungs{transform-origin:260px 215px;animation:fill 5s ease-in-out infinite}.f-dome{animation:sink 5s ease-in-out infinite}
 @keyframes fill{0%,88%,100%{transform:none}40%{transform:scale(1.05,1.09)}}@keyframes sink{0%,88%,100%{transform:none}40%{transform:translateY(5px)}}
-.dot circle{fill:var(--deep);stroke:#fff;stroke-width:2}.dot g{color:#fff}.dot .halo{fill:#0079b3;stroke:none;opacity:.22;transform-origin:center;transform-box:fill-box;animation:glow 5s ease-in-out infinite}
+.dot circle{fill:var(--deep);stroke:#fff;stroke-width:2}.dot g{color:#fff}.dot{cursor:pointer;outline:none}.dot .hit{fill:transparent;stroke:none}.dot:focus-visible circle:not(.hit):not(.halo){stroke:var(--ink);stroke-width:4}.dot .halo{fill:#0079b3;stroke:none;opacity:.22;transform-origin:center;transform-box:fill-box;animation:glow 5s ease-in-out infinite}
 @keyframes glow{0%,88%,100%{transform:scale(.9)}40%{transform:scale(1.45)}}
 .links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}.links path{fill:none;stroke:var(--deep);stroke-width:1.4;opacity:.45;transition:opacity .2s,stroke-width .2s}
-.map li.on .ico{background:var(--deep);color:#fff}.links path.on{opacity:1;stroke-width:2.6}.dot.on circle:not(.halo){fill:var(--ink)}
+.map li{position:relative}.map li::before{content:'';position:absolute;inset:-14px -12px;border-radius:16px;background:var(--mist);opacity:0;transition:opacity .25s;z-index:-1}.map li.on::before{opacity:1}.map li:focus{outline:none}
+.map li.on .ico{background:var(--deep);color:#fff}.links path.on{opacity:1;stroke-width:2.6}.dot.on circle:not(.halo):not(.hit){fill:var(--ink)}
 @media(prefers-reduced-motion:reduce){.f-lungs,.f-dome,.dot .halo{animation:none}}
 
 /* Breathing patterns */

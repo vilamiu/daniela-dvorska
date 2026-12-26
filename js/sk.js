@@ -150,7 +150,7 @@ export const SK = {
   'You take a plan home': 'Domov si odnesiete plán',
   'A few clear exercises. They wait in your account, with a guide that sets the pace for you.': 'Niekoľko jasných cvičení. Nájdete ich vo svojom účte aj so sprievodcom, ktorý vám udáva tempo.',
   'You take around twenty thousand breaths a day. Almost nobody has ever watched how you do it. She will.': 'Denne sa nadýchnete asi dvadsaťtisíckrát. Takmer nikto sa nikdy nepozrel, ako to robíte. Ona áno.',
-  'Daniela has been a physiotherapist for more than ten years, and breathing is her speciality. She combines physiotherapy with what she has learned from yoga therapy, movement training and freediving.': 'Daniela je fyzioterapeutkou viac ako desať rokov a špecializuje sa na dýchanie. Fyzioterapiu spája s tým, čo sa naučila z jogovej terapie, pohybového tréningu a potápania na nádych.',
+  'Daniela has been a physiotherapist for more than 15 years, and breathing is her speciality. She combines physiotherapy with what she has learned from yoga therapy, movement training and freediving.': 'Daniela je fyzioterapeutkou viac ako 15 rokov a špecializuje sa na dýchanie. Fyzioterapiu spája s tým, čo sa naučila z jogovej terapie, pohybového tréningu a potápania na nádych.',
   'Her aim is for you to understand how you breathe, to notice what changes when you do it better, and to be able to carry on by yourself.': 'Chce, aby ste porozumeli svojmu dychu, všimli si, čo sa zmení, keď dýchate lepšie, a vedeli pokračovať sami.',
   'Her path': 'Jej cesta',
   'Bachelor’s degree in physiotherapy': 'Bakalárske štúdium fyzioterapie',
