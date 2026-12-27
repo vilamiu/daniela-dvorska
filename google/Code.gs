@@ -321,7 +321,7 @@ function tell_(what, a) {
   try {
     const props = PropertiesService.getScriptProperties(), lang = lang_(props.getProperty('lang')), w = (es, en, sk) => word_(lang, es, en, sk);
     const title = { new: w('Nueva cita', 'New booking', 'Nový termín'), moved: w('Cita cambiada', 'Booking moved', 'Zmena termínu'), cancelled: w('Cita cancelada', 'Booking cancelled', 'Zrušený termín') }[what];
-    const kind = a.type === 'first' ? w('Primera visita', 'First visit', 'Prvá návšteva') : w('Visita de seguimiento', 'Follow-up visit', 'Kontrolná návšteva'), place = a.place === 'online' ? w('videoconsulta', 'video call', 'videokonzultácia') : w('en la consulta', 'at the clinic', 'v ambulancii');
+    const kind = a.type === 'first' ? w('Primera visita', 'First visit', 'Prvá návšteva') : w('Visita de seguimiento', 'Follow-up visit', 'Kontrolná návšteva'), place = a.place === 'online' ? w('videoconsulta', 'video call', 'videokonzultácia') : w('en la consulta', 'at the clinic', 'na klinike');
     const sum = a.paid ? euros_(a.paid) : '';
     mail_(props.getProperty('notify') || Session.getEffectiveUser().getEmail(), `${title}: ${a.name}, ${say_(a.start, lang)}`, [
       `${a.name}\n${say_(a.start, lang)}\n${kind}, ${place}`,
@@ -349,7 +349,7 @@ function remind() {
         mail_(p.email, w('Recordatorio: tu cita ', 'Reminder: your appointment ', 'Pripomienka: váš termín ') + (soon ? w('es dentro de una hora', 'is in an hour', 'je o hodinu') : w('del ', 'on ', '') + when), [
           w(`Hola, ${p.name}:`, `Hello ${p.name},`, `Dobrý deň, ${p.name},`),
           w('Tienes cita con Daniela Dvorska el ', 'You have an appointment with Daniela Dvorska on ', 'máte termín u Daniely Dvorskej ') + sayBoth_(a) + '.',
-          a.place === 'online' ? a.meet && w('Entra en la videollamada aquí: ', 'Join the video call here: ', 'Na videohovor sa pripojíte tu: ') + a.meet : a.address && w('Es en la consulta: ', 'It is at the clinic: ', 'Stretneme sa v ambulancii: ') + a.address,
+          a.place === 'online' ? a.meet && w('Entra en la videollamada aquí: ', 'Join the video call here: ', 'Na videohovor sa pripojíte tu: ') + a.meet : a.address && w('Es en la consulta: ', 'It is at the clinic: ', 'Stretneme sa na klinike: ') + a.address,
           w('Para cambiar la hora o cancelar, entra en tu espacio: ', 'To change the time or cancel, open your space: ', 'Čas zmeníte alebo termín zrušíte vo svojom priestore: ') + SITE + '#mi-espacio',
           'Breathe to Move']);
       } catch (x) { console.error(x); fs_('PATCH', path, { told: before }); }     // tried again in 15 minutes
