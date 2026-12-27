@@ -163,6 +163,8 @@ export const SK = {
   'A workshop in Bratislava with the dancer Barbora Brezinová: how breathing works, and how to use it in dance and in sport.': 'Workshop v Bratislave s tanečnicou Barborou Brezinovou: ako prebieha dýchanie a ako ho využiť pri tanci aj v športe.',
   'Healthy Breathing': 'Zdravé dýchanie',
   'A half-day workshop and a six-session course for small groups at the Plejs meditation centre: theory, physiotherapy exercises and meditation. She has worked with Maya Nováková of the centre since 2017.': 'Poldenný workshop a kurz so šiestimi stretnutiami pre malé skupiny v meditačnom centre Plejs: teória, fyzioterapeutické cvičenia a meditácia. S Mayou Novákovou z centra spolupracuje od roku 2017.',
+  'Workshop for freedivers': 'Workshop pre freediverov',
+  'At the Atlantis Freediving school in Tenerife. It was designed for advanced freedivers and could be adapted to others.': 'V škole Atlantis Freediving na Tenerife. Bol určený najmä pokročilým, ale dal sa aj prispôsobiť.',
   'Online courses': 'Online kurzy',
   'From Dahab and later from Tenerife: courses and workshops on healthy breathing, explained from the point of view of physiotherapy.': 'Z Dahabu a neskôr z Tenerife: kurzy a workshopy o zdravom dýchaní z pohľadu fyzioterapie.',
   'Workshops and courses she has taught': 'Workshopy a kurzy, ktoré viedla',
