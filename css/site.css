@@ -90,15 +90,14 @@ html{scroll-padding-top:56px}
 .map h3{font-size:1.4rem;font-weight:600;line-height:1.1;padding-top:.12em}
 .ico{width:44px;height:44px;padding:9px;border-radius:50%;background:var(--mist);transition:background .2s,color .2s}.ico,.dot g{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;color:var(--deep)}
 #figure{display:block;width:100%;height:auto;max-height:760px}
-.f-body{fill:var(--mist);stroke:var(--ink);stroke-width:1.6}.f-air{fill:#fff;stroke:var(--ink);stroke-width:1}.f-under{fill:#dfe3ee;stroke:#12375a55}.f-lungs path{fill:#e3a5b7;stroke:var(--ink);stroke-width:1.2}.f-dome{fill:#5fb0d8;stroke:#0079b3;stroke-width:1.2}
-.f-lungs{transform-origin:260px 215px;animation:fill 5s ease-in-out infinite}.f-dome{animation:sink 5s ease-in-out infinite}
-@keyframes fill{0%,88%,100%{transform:none}40%{transform:scale(1.05,1.09)}}@keyframes sink{0%,88%,100%{transform:none}40%{transform:translateY(5px)}}
+.f-lungs,.f-ribs{transform-box:fill-box;transform-origin:50% 33%;animation:fill 5s ease-in-out infinite}.f-ribs{animation-name:widen}
+@keyframes fill{0%,88%,100%{transform:none}40%{transform:scale(1.045,1.06)}}@keyframes widen{0%,88%,100%{transform:none}40%{transform:scale(1.045,1.012)}}
 .dot circle{fill:var(--deep);stroke:#fff;stroke-width:2}.dot g{color:#fff}.dot{cursor:pointer;outline:none}.dot .hit{fill:transparent;stroke:none}.dot:focus-visible circle:not(.hit):not(.halo){stroke:var(--ink);stroke-width:4}.dot .halo{fill:#0079b3;stroke:none;opacity:.22;transform-origin:center;transform-box:fill-box;animation:glow 5s ease-in-out infinite}
 @keyframes glow{0%,88%,100%{transform:scale(.9)}40%{transform:scale(1.45)}}
 .links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}.links path{fill:none;stroke:var(--deep);stroke-width:1.4;opacity:.45;transition:opacity .2s,stroke-width .2s}
 .map li{position:relative}.map li::before{content:'';position:absolute;inset:-14px -12px;border-radius:16px;background:var(--mist);opacity:0;transition:opacity .25s;z-index:-1}.map li.on::before{opacity:1}.map li:focus{outline:none}
 .map li.on .ico{background:var(--deep);color:#fff}.links path.on{opacity:1;stroke-width:2.6}.dot.on circle:not(.halo):not(.hit){fill:var(--ink)}
-@media(prefers-reduced-motion:reduce){.f-lungs,.f-dome,.dot .halo{animation:none}}
+@media(prefers-reduced-motion:reduce){.f-lungs,.f-ribs,.dot .halo,.call *{animation:none!important}.p-w2{opacity:0}}
 
 /* Breathing patterns */
 #patrones{background:var(--ink);color:#eef4fc;padding-block:clamp(72px,9vw,128px)}
@@ -159,10 +158,13 @@ html{scroll-padding-top:56px}
 .steps p{margin-top:.45em}
 #visita .intro{margin-top:.9em;font-size:1.25rem}
 /* The first visit by video call */
-.online{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:center;margin-top:clamp(48px,6vw,88px);padding:clamp(24px,4vw,56px);background:#fff;border-radius:28px}
+.online{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,6fr);gap:clamp(28px,5vw,80px);align-items:center;margin-top:clamp(48px,6vw,88px);padding:clamp(24px,4vw,56px);background:#fff;border-radius:28px}
 .online h3{font-size:clamp(1.6rem,2.6vw,2.3rem);font-weight:560;line-height:1.15}.online p{margin-top:.8em;max-width:52ch}
 .online dl{margin:20px 0 26px}.online dt{font-weight:640;color:var(--deep);border-top:1px solid var(--rule);padding-top:11px}.online dd{padding-bottom:13px}
-.call{display:block;width:100%;height:auto}.c-case{fill:var(--ink)}.c-back{fill:#cfdff2}.c-base{fill:#d5deec;stroke:var(--ink);stroke-width:1.6}.c-frame{fill:none;stroke:#fff;stroke-width:3}.c-keys circle{fill:#12375acc}.c-keys .c-end{fill:#c8374f}
+.call{display:block;width:100%;height:auto}.c-keys circle{fill:#ffffff26}.c-keys path{fill:none;stroke:#fff;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}.c-end circle{fill:#d5414f}.c-end path{fill:#fff;stroke:none}
+.c-name{font-size:14px;font-weight:600;fill:#fff}.p-word{font-size:21px;font-weight:600;fill:var(--ink)}
+.p-in,.p-mid,.p-far{animation:pace 5s ease-in-out infinite}.p-mid{opacity:.35;--to:1.32}.p-far{opacity:.18;--to:1.5}.p-w1{animation:say 5s linear infinite}.p-w2{opacity:0;animation:say2 5s linear infinite}.p-bar{transform-box:fill-box;transform-origin:0 50%;animation:along 5s linear infinite}
+@keyframes pace{0%,88%,100%{transform:scale(.8)}40%{transform:scale(var(--to,1.12))}}@keyframes say{0%,38%{opacity:1}42%,96%{opacity:0}100%{opacity:1}}@keyframes say2{0%,38%{opacity:0}42%,96%{opacity:1}100%{opacity:0}}@keyframes along{0%{transform:scaleX(0)}100%{transform:none}}
 
 .social a{margin-right:16px}
 
