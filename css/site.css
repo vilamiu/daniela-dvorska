@@ -157,6 +157,12 @@ html{scroll-padding-top:56px}
 .steps li::before{content:counter(s);display:block;font-size:clamp(3.6rem,6.4vw,6rem);font-weight:300;line-height:1;color:var(--deep)}
 .steps li:nth-child(1)::before{font-stretch:75%}.steps li:nth-child(2)::before{font-stretch:90%}.steps li:nth-child(3)::before{font-stretch:108%}.steps li:nth-child(4)::before{font-stretch:125%}
 .steps p{margin-top:.45em}
+#visita .intro{margin-top:.9em;font-size:1.25rem}
+/* The first visit by video call */
+.online{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:center;margin-top:clamp(48px,6vw,88px);padding:clamp(24px,4vw,56px);background:#fff;border-radius:28px}
+.online h3{font-size:clamp(1.6rem,2.6vw,2.3rem);font-weight:560;line-height:1.15}.online p{margin-top:.8em;max-width:52ch}
+.online dl{margin:20px 0 26px}.online dt{font-weight:640;color:var(--deep);border-top:1px solid var(--rule);padding-top:11px}.online dd{padding-bottom:13px}
+.call{display:block;width:100%;height:auto}.c-case{fill:var(--ink)}.c-back{fill:#cfdff2}.c-base{fill:#d5deec;stroke:var(--ink);stroke-width:1.6}.c-frame{fill:none;stroke:#fff;stroke-width:3}.c-keys circle{fill:#12375acc}.c-keys .c-end{fill:#c8374f}
 
 .social a{margin-right:16px}
 
@@ -275,7 +281,7 @@ fieldset .pair{align-items:end}
   .lede{margin:.8em 0 1.1em;max-width:none}
   #ribs{height:min(38svh,380px);width:min(100%,440px)}
   .views{gap:4px 14px}
-  .duo,.cols,.gate,.where,.myth{grid-template-columns:minmax(0,1fr)}#lungs{height:min(104vw,440px)}
+  .duo,.cols,.gate,.where,.myth,.online{grid-template-columns:minmax(0,1fr)}#lungs{height:min(104vw,440px)}
   .bio,.path,.dive{grid-template-columns:minmax(0,1fr)}.bio>img{order:-1;min-height:0;height:112vw;max-height:640px}.bio-text{padding:44px var(--gut) 24px}.path img{height:auto;flex:none;aspect-ratio:1/1}.dive>div{padding-inline:var(--gut)}.dive img{max-height:560px}
   .map{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px 18px;align-items:start}.map #figure{grid-column:1/-1;order:-1;max-height:480px}.links{display:none}.map ul{gap:26px}.map li{grid-template-columns:minmax(0,1fr);row-gap:8px}.map li p{grid-column:1}.map h3{font-size:1.25rem}
   .cmp{position:static}.lines{margin-top:22px}#patrones .duo{grid-template-areas:'cage' 'lines' 'text'}#cmpTrace{height:116px;margin-top:10px}.facts{grid-template-columns:minmax(0,1fr)}
