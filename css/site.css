@@ -100,7 +100,9 @@ html{scroll-padding-top:56px}
 @media(prefers-reduced-motion:reduce){.f-lungs,.f-ribs,.dot .halo,.call *{animation:none!important}.p-w2{opacity:0}}
 
 /* Breathing patterns */
-#patrones{background:var(--ink);color:#eef4fc;padding-block:clamp(72px,9vw,128px)}
+#patrones{background:var(--ink);color:#eef4fc;padding-top:clamp(72px,9vw,128px)}
+/* What is true of all the patterns, on its own colour */
+.about{margin-top:clamp(56px,7vw,96px);padding-block:clamp(48px,6vw,80px) clamp(40px,5vw,64px);background:var(--lilac);color:var(--ink)}#patrones .about :focus-visible{outline-color:var(--deep)}
 #patrones :focus-visible{outline-color:var(--lilac)}
 #patrones .intro{margin-top:1.1em;font-size:1.25rem;max-width:62ch}
 .picks{display:flex;flex-wrap:wrap;gap:10px;margin-block:clamp(28px,3.4vw,44px) clamp(20px,3vw,36px)}
@@ -119,9 +121,9 @@ html{scroll-padding-top:56px}
 .key{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:10px;font-size:1rem}
 .key span::before{content:'';display:inline-block;width:22px;border-top:3px solid var(--lilac);margin-right:8px;vertical-align:.3em}
 .key .k-belly::before{border-color:#7cc4f2}.key .k-rest::before{border-top:2px dotted #fff}
-.facts{list-style:none;padding:0;margin:clamp(40px,5vw,72px) 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px clamp(24px,4vw,60px)}
-.facts li{border-top:2px solid var(--lilac);padding-top:16px}
-#patrones .care{margin-top:32px;color:#c3d4ea;max-width:80ch}
+.facts{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px clamp(24px,4vw,60px)}
+.facts li{border-top:2px solid var(--deep);padding-top:16px}
+#patrones .care{margin-top:32px;max-width:80ch}
 .sources{border:0;margin-top:14px;padding:0}.sources ul{margin:8px 0 0;padding-left:1.1em}.sources li{margin-block:4px}
 
 /* Reasons */
