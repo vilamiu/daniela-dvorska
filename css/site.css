@@ -160,7 +160,8 @@ html{scroll-padding-top:56px}
 /* The first visit by video call */
 .online{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,6fr);gap:clamp(28px,5vw,80px);align-items:center;margin-top:clamp(48px,6vw,88px);padding:clamp(24px,4vw,56px);background:#fff;border-radius:28px}
 .online h3{font-size:clamp(1.6rem,2.6vw,2.3rem);font-weight:560;line-height:1.15}.online p{margin-top:.8em;max-width:52ch}
-.online dl{margin:20px 0 26px}.online dt{font-weight:640;color:var(--deep);border-top:1px solid var(--rule);padding-top:11px}.online dd{padding-bottom:13px}
+.online .train{margin:22px 0 26px;padding:18px 22px 20px;background:var(--mist,#eaf4fa);border-radius:16px}.online .train h4{margin:0;font-size:1.12rem;font-weight:640;color:var(--deep)}.online .train p{margin-top:.4em}
+.online dl{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px clamp(22px,2.6vw,40px);margin:0}@media(max-width:1080px){.online dl{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.online dl{grid-template-columns:minmax(0,1fr)}}.online dt{font-weight:640;color:var(--deep);border-top:1px solid var(--rule);padding-top:12px}.online dd{margin-top:4px}
 .call{display:block;width:100%;height:auto}.c-keys circle{fill:#ffffff26}.c-keys path{fill:none;stroke:#fff;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}.c-end circle{fill:#d5414f}.c-end path{fill:#fff;stroke:none}
 .c-name{font-size:14px;font-weight:600;fill:#fff}.p-word{font-size:21px;font-weight:600;fill:var(--ink)}
 .p-in,.p-mid,.p-far{animation:pace 5s ease-in-out infinite}.p-mid{opacity:.35;--to:1.32}.p-far{opacity:.18;--to:1.5}.p-w1{animation:say 5s linear infinite}.p-w2{opacity:0;animation:say2 5s linear infinite}.p-bar{transform-box:fill-box;transform-origin:0 50%;animation:along 5s linear infinite}
