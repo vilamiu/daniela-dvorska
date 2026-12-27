@@ -1,4 +1,0 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width"><title>Prueba</title><link rel="stylesheet" href="css/site.css"><body style="padding:20px"><p id="o">...</p><div id="v" style="max-width:520px"></div>
-<script type="module">import {readLinks,player} from './js/video.js';
-try{const [x]=await readLinks('https://www.youtube.com/watch?v=qObkFZBEghA');document.getElementById('o').textContent='name read: '+x.name;document.getElementById('v').append(player(x));}
-catch(e){document.getElementById('o').textContent='error: '+e.code;document.getElementById('v').append(player({name:'Thorax',video:'qObkFZBEghA'}));}</script></body></html>
