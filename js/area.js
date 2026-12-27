@@ -3,6 +3,7 @@ import { h, t, lang, fmtDay, fmtTime, dayStr, when } from './dom.js';
 import { explain, field, select, form, ask } from './ui.js';
 import { TYPE, PLACE, active, picker, scheduleView, money, early } from './agenda.js';
 import * as db from './backend.js';
+import { player, readLinks } from './video.js';
 import { drawRibs, wave, mix, OUT, IN } from './ribs.js';
 import { orbit } from './orbit.js';
 
@@ -149,8 +150,8 @@ async function patientView() {
 
   const mineEx = h('div',
         h('section.sec', h('h2', t('Tus ejercicios', 'Your exercises')),
-          exs.length ? h('ul.rows', exs.map(e => h('li', h('div', h('b', e.name), h('p.sub.cap', pattern(e)), e.note && h('p', e.note)),
-            h('button.btn', { type: 'button', onclick: () => pacer(e) }, t('Empezar', 'Start')))))
+          exs.length ? h('ul.rows', exs.map(e => h('li', h(e.inhale ? 'div' : 'div.full', h('b', e.name), e.inhale && h('p.sub.cap', pattern(e)), e.note && h('p', e.note)),
+            e.inhale && h('button.btn', { type: 'button', onclick: () => pacer(e) }, t('Empezar', 'Start')), e.video && h('div.full', player(e)))))
             : h('p.empty', t('Aquí aparecerán los ejercicios que Daniela te ponga después de tu visita.', 'The exercises Daniela gives you after your visit will appear here.'))));      // first once there are any
   const slot = h('section.sec', live ? book() : [h('h2', t('Pedir una cita', 'Request an appointment', 'Požiadajte o termín')), request()]);
 
@@ -201,6 +202,7 @@ function pacer(e) {
 // ---- Daniela
 const clinicTop = (title, tab) => [h('div.head', h('h1', title)), h('nav.tabs', { 'aria-label': t('Secciones', 'Sections') },
   h('a', { href: '#mi-espacio', 'aria-current': tab === 'day' && 'page' }, t('Citas', 'Appointments')), h('a', { href: '#pacientes', 'aria-current': tab === 'people' && 'page' }, t('Pacientes', 'Patients')),
+  h('a', { href: '#videos', 'aria-current': tab === 'videos' && 'page' }, t('Vídeos', 'Videos')),
   !db.isTrial() && h('a', { href: '#horario', 'aria-current': tab === 'hours' && 'page' }, t('Horario', 'Hours')))];
 const whenFields = (day, time) => [field(t('Día', 'Day'), { name: 'day', type: 'date', required: true, value: day }), field(t('Hora', 'Time'), { name: 'time', type: 'time', required: true, value: time, step: 300 })];
 const whereField = (s) => active(s, true) && select(t('Dónde', 'Where'), 'place', [['online', PLACE.online()], ['clinic', PLACE.clinic()]], s.online ? 'online' : 'clinic');
@@ -242,24 +244,63 @@ async function peopleView() {
       : h('p.empty', t('Cuando alguien se registre en la web, aparecerá aquí.', 'When someone registers on the site, they will appear here.')))));
 }
 
+// A breathing guide, a video, both, or just written instructions.
+function exerciseForm(uid, vids, again) {
+  const num = (label, name, value, min, max) => field(label, { name, type: 'number', required: true, min: String(min), max: String(max), value: String(value), inputmode: 'numeric' });
+  const usual = t('Baja y lenta', 'Low and slow'), name = field(t('Nombre', 'Name'), { name: 'name', required: true, maxLength: 80, value: usual, id: 'exName' }), nameBox = name.querySelector('input');
+  const times = h('fieldset.three', num(t('Inhala (s)', 'In (s)'), 'inhale', 4, 1, 20), num(t('Pausa (s)', 'Hold (s)'), 'hold', 0, 0, 20), num(t('Exhala (s)', 'Out (s)'), 'exhale', 6, 1, 30), num(t('Minutos', 'Minutes'), 'minutes', 5, 1, 30));
+  const guide = h('input', { type: 'checkbox', checked: true, id: 'exGuide' }), pick = select(t('Vídeo', 'Video'), 'video', [['', t('Sin vídeo', 'No video')], ...vids.map(v => [v.video, v.name])], ''), choice = pick.querySelector('select');
+  const note = field(t('Indicación', 'Instruction'), { name: 'note', maxLength: 240, id: 'exNote' }, t('Postura o en qué fijarse. Opcional.', 'Position or what to notice. Optional.'));
+  // Switched-off fields are neither checked nor sent. With no guide and no video, the instruction is all there is.
+  const sync = () => { times.hidden = times.disabled = !guide.checked; note.querySelector('input').required = !guide.checked && !choice.value; };
+  let offered = usual;                                       // the name follows the video until she writes her own
+  guide.addEventListener('change', sync);
+  choice.addEventListener('change', () => {
+    guide.checked = !choice.value; sync();
+    if (nameBox.value.trim() === offered) nameBox.value = offered = choice.value ? choice.selectedOptions[0].text : usual;
+  });
+  return form([vids.length ? pick : h('p.hint', t('Para poner un vídeo, añádelo antes en ', 'To give a video, first add it in '), h('a', { href: '#videos' }, t('Vídeos', 'Videos')), '.'), name,
+    h('label.check', guide, h('span', t('Con guía de respiración', 'With the breathing guide'))), times, note],
+    t('Poner ejercicio', 'Give exercise'), async (v) => {
+      const e = { name: v.name.trim(), note: v.note.trim() };
+      if (v.inhale) Object.assign(e, { inhale: +v.inhale, hold: +v.hold, exhale: +v.exhale, minutes: +v.minutes });
+      if (v.video) e.video = v.video;
+      await db.addExercise(uid, e); again();
+    });
+}
+
+async function videosView() {
+  const mine = run, vids = await db.videos();
+  if (mine !== run) return;
+  const again = () => show('videos');
+  root.replaceChildren(trialBar() || '', h('div.wrap', clinicTop(t('Vídeos', 'Videos'), 'videos'), h('div.cols',
+    h('section.sec', h('h2', t('Tus vídeos', 'Your videos')),
+      vids.length ? h('ul.rows', vids.map(v => { const spot = h('div.full', { hidden: true }); return h('li', h('b', v.name), h('div.acts.tight',
+        h('button.link', { type: 'button', onclick: () => { spot.hidden = !spot.hidden; spot.replaceChildren(...(spot.hidden ? [] : [player(v)])); } }, t('Ver', 'Preview')),
+        ask(t('Quitar', 'Remove'), t('¿Quitarlo?', 'Remove it?'), t('Sí', 'Yes'), async () => { await db.removeExercise(v.id); again(); })), spot); }))
+        : h('p.empty', t('Todavía no hay ninguno. Añade el primero.', 'There are none yet. Add the first one.'))),
+    h('section.sec', h('h2', t('Añadir vídeos', 'Add videos')),
+      form([h('label.f', t('Enlaces de YouTube', 'YouTube links'), h('small', t('Uno por línea. Si quieres otro nombre, escríbelo delante del enlace.', 'One per line. To use another name, write it before the link.')), h('textarea', { name: 'links', rows: 6, required: true, id: 'vidLinks', spellcheck: 'false' }))],
+        t('Añadir', 'Add'), async (v) => { const have = new Set(vids.map(x => x.video)); for (const x of await readLinks(v.links)) if (!have.has(x.video)) { have.add(x.video); await db.addVideo(x); } again(); }),
+      h('p.hint', { style: 'margin-top:20px' }, t('Esta lista solo la ves tú. Cada paciente ve únicamente los vídeos que le pones en sus ejercicios. En YouTube tienen que estar como «Oculto», no como «Privado».', 'Only you see this list. Each patient sees only the videos you give them with their exercises. On YouTube they have to be “Unlisted”, not “Private”.')),
+      h('p.hint', { style: 'margin-top:12px' }, t('Si quitas un vídeo de aquí, los pacientes que ya lo tienen lo conservan.', 'If you remove a video here, patients who already have it keep it.'))))));
+}
+
 async function personView(uid) {
-  const mine = run, [p, apps, exs, s] = await Promise.all([db.patient(uid), db.appointments(uid), db.exercises(uid), db.agenda()]);
+  const mine = run, [p, apps, exs, s, vids] = await Promise.all([db.patient(uid), db.appointments(uid), db.exercises(uid), db.agenda(), db.videos()]);
   if (mine !== run) return;
   if (!p) return go('pacientes');
-  const again = () => show('paciente-' + uid), num = (label, name, value, min, max) => field(label, { name, type: 'number', required: true, min: String(min), max: String(max), value: String(value), inputmode: 'numeric' });
+  const again = () => show('paciente-' + uid);
   const next = upcoming(apps);
   root.replaceChildren(trialBar() || '', h('div.wrap', clinicTop(p.name, 'people'),
     h('p', { style: 'margin-top:18px' }, h('a', { href: 'mailto:' + p.email }, p.email), p.phone && [', ', h('a', { href: 'tel:' + p.phone.replace(/[^\d+]/g, '') }, p.phone)]),
     h('div.cols',
       h('section.sec', h('h2', t('Ejercicios', 'Exercises')),
-        exs.length ? h('ul.rows', exs.map(e => h('li', h('div', h('b', e.name), h('p.sub.cap', pattern(e)), e.note && h('p', e.note)),
-          h('div.acts.tight', h('button.link', { type: 'button', onclick: () => pacer(e) }, t('Ver', 'Preview')), ask(t('Quitar', 'Remove'), t('¿Quitarlo?', 'Remove it?'), t('Sí', 'Yes'), async () => { await db.removeExercise(e.id); again(); })))))
+        exs.length ? h('ul.rows', exs.map(e => h('li', h('div', h('b', e.name), e.inhale && h('p.sub.cap', pattern(e)), e.video && h('p.sub', t('Con vídeo', 'With a video')), e.note && h('p', e.note)),
+          h('div.acts.tight', e.inhale && h('button.link', { type: 'button', onclick: () => pacer(e) }, t('Ver', 'Preview')), ask(t('Quitar', 'Remove'), t('¿Quitarlo?', 'Remove it?'), t('Sí', 'Yes'), async () => { await db.removeExercise(e.id); again(); })))))
           : h('p.empty', t('Todavía no tiene ejercicios. Pon el primero aquí abajo.', 'No exercises yet. Give the first one below.')),
         h('h3', { style: 'margin-top:40px' }, t('Poner un ejercicio', 'Give an exercise')),
-        form([field(t('Nombre', 'Name'), { name: 'name', required: true, maxLength: 80, value: t('Baja y lenta', 'Low and slow'), id: 'exName' }),
-          h('div.three', num(t('Inhala (s)', 'In (s)'), 'inhale', 4, 1, 20), num(t('Pausa (s)', 'Hold (s)'), 'hold', 0, 0, 20), num(t('Exhala (s)', 'Out (s)'), 'exhale', 6, 1, 30), num(t('Minutos', 'Minutes'), 'minutes', 5, 1, 30)),
-          field(t('Indicación', 'Instruction'), { name: 'note', maxLength: 240, id: 'exNote' }, t('Postura o en qué fijarse. Opcional.', 'Position or what to notice. Optional.'))],
-        t('Poner ejercicio', 'Give exercise'), async (v) => { await db.addExercise(uid, { name: v.name.trim(), inhale: +v.inhale, hold: +v.hold, exhale: +v.exhale, minutes: +v.minutes, note: v.note.trim() }); again(); })),
+        exerciseForm(uid, vids, again)),
       h('section.sec', h('h2', t('Citas', 'Appointments')),
         next.length ? h('ul.rows', next.map(a => h('li', h('div', h('b.cap', { style: 'display:block' }, fmtDay(a.at)), about(a)), ask(t('Cancelar', 'Cancel'), drop(a), t('Sí', 'Yes'), async () => { await db.cancelAppointment(a.id); again(); }))))
           : h('p.empty', t('Sin citas próximas.', 'No upcoming appointments.')),
@@ -274,7 +315,7 @@ async function hoursView() {
 }
 
 // ---- Which view
-export const isArea = (hash) => /^(entrar|registro|mi-espacio|pacientes|horario|paciente-.+)$/.test(hash);
+export const isArea = (hash) => /^(entrar|registro|mi-espacio|pacientes|videos|horario|paciente-.+)$/.test(hash);
 export async function show(hash) {
   const mine = ++run;
   try {
@@ -283,7 +324,7 @@ export async function show(hash) {
     const u = db.user();
     if (!u) return hash === 'registro' ? registerView() : loginView();
     if (!u.verified) return verifyView();
-    if (u.clinic) return hash === 'pacientes' ? await peopleView() : hash === 'horario' && !db.isTrial() ? await hoursView() : hash.startsWith('paciente-') ? await personView(hash.slice(9)) : await clinicView();
+    if (u.clinic) return hash === 'pacientes' ? await peopleView() : hash === 'videos' ? await videosView() : hash === 'horario' && !db.isTrial() ? await hoursView() : hash.startsWith('paciente-') ? await personView(hash.slice(9)) : await clinicView();
     return await patientView();
   } catch (e) {
     if (mine !== run) return;

@@ -179,6 +179,10 @@ export async function linkAgenda(link) {
   await saveAgenda({ url, uid });
 }
 export const addExercise = (uid, e) => add('exercises', { uid, ...e });
+// Daniela's list of videos: exercises that belong to nobody. The rules let only her read them, and no account can have this uid.
+const LIBRARY = 'library';
+export const videos = async () => (await list('exercises', LIBRARY)).sort((a, b) => a.name.localeCompare(b.name));
+export const addVideo = (v) => add('exercises', { uid: LIBRARY, ...v });
 export async function removeExercise(key) {
   if (!fb) return edit(d => { d.exercises = d.exercises.filter(x => x.id !== key); });
   await fb.F.deleteDoc(fb.F.doc(fb.db, 'exercises', key));

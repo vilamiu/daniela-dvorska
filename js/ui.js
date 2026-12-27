@@ -24,6 +24,9 @@ export function explain(e) {
     'agenda/late': t('Falta muy poco para la cita y ya no se puede cambiar aquí. Escribe a Daniela.', 'It is too close to the appointment to change it here. Write to Daniela.'),
     'agenda/shared': t('La agenda no puede leer uno de los calendarios. Si eres Daniela, compártelo con la cuenta de @breathetomove.com y vuelve a guardarlo.', 'The program can’t read one of the calendars. If you are Daniela, share it with the @breathetomove.com account and save it again.'),
     'agenda/offline': t('La agenda no contesta. Recarga la página para ver cómo están tus citas antes de repetir.', 'The calendar isn’t answering. Reload the page to see how your appointments stand before trying again.'),
+    'video/link': t('Hay una línea sin un enlace de vídeo de YouTube. Copia el enlace con el botón Compartir del vídeo.', 'One of the lines has no YouTube video link. Copy the link from the video’s Share button.'),
+    'video/list': t('Ese enlace es de una lista entera. Pega el enlace de cada vídeo.', 'That link is for a whole playlist. Paste the link of each video.'),
+    'video/name': t('No hemos podido leer el nombre de un vídeo. Escríbelo delante del enlace.', 'We couldn’t read the name of one of the videos. Write it before the link.'),
     'auth/network-request-failed': t('No hay conexión. Revisa tu internet y vuelve a probar.', 'No connection. Check your internet and try again.'),
   };
   m['auth/wrong-password'] = m['auth/user-not-found'] = m['auth/invalid-credential'];

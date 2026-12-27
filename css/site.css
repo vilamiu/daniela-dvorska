@@ -223,8 +223,8 @@ footer p:nth-of-type(2){margin-left:auto}.credit{flex-basis:100%;max-width:none;
 form{display:grid;gap:18px;margin-top:28px}
 label.f{display:grid;gap:4px;font-weight:600;line-height:1.3}
 label.f small,.hint{font-weight:400;color:var(--soft);font-size:1rem;line-height:1.35}
-input,select{width:100%;min-height:50px;padding:.45em .8em .25em;border:1.5px solid #6f8aa8;border-radius:6px;background:#fff;font-size:1.1rem;font-weight:400}
-input:focus,select:focus{outline:3px solid var(--blue);outline-offset:0;border-color:var(--ink)}
+input,select,textarea{width:100%;min-height:50px;padding:.45em .8em .25em;border:1.5px solid #6f8aa8;border-radius:6px;background:#fff;font-size:1.1rem;font-weight:400}
+input:focus,select:focus,textarea:focus{outline:3px solid var(--blue);outline-offset:0;border-color:var(--ink)}
 label.check{display:grid;grid-template-columns:24px 1fr;gap:12px;align-items:start;line-height:1.4}
 label.check input{min-height:0;width:22px;height:22px;margin:0;accent-color:var(--deep)}
 .msg{font-weight:560;line-height:1.35;color:var(--error)}.msg:empty{display:none}.msg.ok{color:var(--ink)}
@@ -250,6 +250,11 @@ label.check input{min-height:0;width:22px;height:22px;margin:0;accent-color:var(
 .rows form{grid-template-columns:1fr 1fr auto;align-items:end;margin-top:4px;gap:12px}
 .rows a.person{text-decoration:none;display:block}.rows a.person:hover b{text-decoration:underline}
 .sub{color:var(--soft);line-height:1.35}
+textarea{font:inherit;font-weight:400;line-height:1.4;resize:vertical;display:block}fieldset.three{margin:0}fieldset.three[hidden]{display:none}
+/* Exercise videos */
+.video{aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:var(--ink)}.video iframe{display:block;width:100%;height:100%;border:0}
+.video button{width:100%;height:100%;border:0;border-radius:14px;color:#fff;background:linear-gradient(155deg,#1d5a8c,var(--ink) 72%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-weight:600;font-size:1.1rem;cursor:pointer}
+.video .go{width:68px;height:68px;border-radius:50%;background:var(--lilac);position:relative}.video .go::after{content:'';position:absolute;left:27px;top:21px;border-left:20px solid var(--ink);border-block:13px solid transparent}.video button:hover .go{background:#fff}.video button:focus-visible{outline-offset:-5px;outline-color:var(--lilac)}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}.three{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .acts.tight{gap:8px 18px;align-items:center}
 .empty{margin-top:14px;color:var(--soft)}
