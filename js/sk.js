@@ -210,7 +210,7 @@ export const SK = {
   'Special kinesiology and differential diagnosis, with Šifta': 'Špeciálna kineziológia a diferenciálna diagnostika, Šifta',
   'Diagnosis and therapy of functional movement disorders, with Janíková': 'Diagnostika a terapia funkčných porúch pohybu, Janíková',
   'From the sea to the clinic': 'Od mora ku klinike',
-  'Daniela freedives at a semi-professional level, and the sea is part of what led her to specialise in breathing.': 'Daniela sa potápa na nádych na poloprofesionálnej úrovni a aj more ju priviedlo k tomu, že sa špecializuje na dýchanie.',
+  'Daniela first tried freediving in 2015, in Dahab, Egypt. Under water you have a single breath, and that teaches you to feel it, to let go of tension and not to rush. That experience is part of what led her to specialise in breathing.': 'Potápanie na nádych Daniela prvýkrát vyskúšala v roku 2015 v egyptskom Dahabe. Pod hladinou má človek iba jeden nádych, a tak sa ho učí vnímať, uvoľniť sa a nikam sa neponáhľať. Aj vďaka tejto skúsenosti sa dýchanie stalo jej špecializáciou.',
   'Ask for your first appointment': 'Rezervujte si prvý termín',
   'Create your account and choose when it suits you to come. Your appointments and exercises stay in one place.': 'Vytvorte si účet a vyberte si, kedy vám to vyhovuje. Termíny aj cvičenia budete mať na jednom mieste.',
   'Any questions first? Write to': 'Máte najprv otázku? Napíšte na',
