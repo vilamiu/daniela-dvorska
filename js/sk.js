@@ -4,7 +4,6 @@ export const SK = {
   'en-GB': 'sk-SK',
   // ---- Home page
   'Skip to content': 'Prejsť na obsah',
-  'Breathing patterns': 'Dychové vzorce',
   'When to come': 'Kedy prísť',
   'First visit': 'Prvá návšteva',
   'Physiotherapy that starts with how you breathe': 'Fyzioterapia, ktorá sa začína vaším dychom',
@@ -69,8 +68,10 @@ export const SK = {
   'Clifton-Smith and Rowley, 2011: calm breathing rate': 'Clifton-Smith a Rowley, 2011: frekvencia pokojného dýchania',
   'Menu': 'Menu',
   'Home': 'Úvod',
-  'Whole body': 'Celé telo',
-  'Your lungs': 'Pľúca',
+  'Breath and body': 'Dych a telo',
+  'How you breathe': 'Ako dýchate',
+  'About Daniela': 'O Daniele',
+  'Your lungs': 'Vaše pľúca',
   'More': 'Viac',
   'Less': 'Menej',
   // Breathing and the rest of the body
