@@ -206,7 +206,7 @@ export function drawRibbon(canvas, samples, now, { seconds = 30, pen = 0.95 } = 
     top.push([x + dy / n * r, y - dx / n * r]); low.push([x - dy / n * r, y + dx / n * r]);
   }
   const g = c.createLinearGradient(0, 0, px, 0);
-  for (const [s, col] of [[0, '#bab5da'], [0.33, '#c9c6e3'], [0.55, '#b4cae9'], [0.75, '#7eb0db'], [0.9, '#1f8fc8'], [1, '#007fba']]) g.addColorStop(s, col);
+  for (const [s, col] of [[0, '#9a92cc'], [0.33, '#8f8fd0'], [0.58, '#6f9cd6'], [0.78, '#3f95cf'], [0.92, '#0d84c0'], [1, '#0079b3']]) g.addColorStop(s, col);
   c.fillStyle = g; c.beginPath(); top.forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); low.reverse().forEach(p => c.lineTo(...p)); c.closePath(); c.fill();
   const e = pts[pts.length - 1]; c.fillStyle = '#007fba'; c.beginPath(); c.arc(e[0], e[1], 5 * d, 0, 7); c.fill();
 }
